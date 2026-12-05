@@ -64,7 +64,7 @@ export const CodeBlockComponent = ({ node, updateAttributes, editor }: NodeViewP
         style={{ backgroundColor: 'transparent' }} 
       >
         {/* is injected the 'hljs' class directly so the highlight.js css rules map correctly */}
-        <NodeViewContent as="code" className={`hljs language-${node.attrs.language}`} />
+        <NodeViewContent<'code'> as="code" className={`hljs language-${node.attrs.language}`} />
       </pre>
 
     </NodeViewWrapper>

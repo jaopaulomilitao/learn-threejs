@@ -36,10 +36,19 @@ interface EditorProps {
 
 const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
   const editor = useEditor({
+    // renders on the client only (required by tiptap 3 when the page is server-rendered)
+    immediatelyRender: false,
+    // keeps the toolbar active states in sync (tiptap 3 no longer re-renders on every transaction)
+    shouldRerenderOnTransaction: true,
     extensions: [
       StarterKit.configure({
         // disables the default code block to prevent conflicts with the lowlight extension
-        codeBlock: false, 
+        codeBlock: false,
+        // starter kit v3 bundles these; link is configured below and the others were not used in v2
+        link: false,
+        underline: false,
+        listKeymap: false,
+        trailingNode: false,
       }),
       ListItem,
       BulletList.configure({
@@ -105,7 +114,7 @@ const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
   // syncs external content changes with the editor instance
   useEffect(() => {
     if (editor && content !== null && content !== editor.getHTML()) {
-      editor.commands.setContent(content, false, { preserveWhitespace: 'full' });
+      editor.commands.setContent(content, { emitUpdate: false, parseOptions: { preserveWhitespace: 'full' } });
     }
   }, [content, editor]);
 

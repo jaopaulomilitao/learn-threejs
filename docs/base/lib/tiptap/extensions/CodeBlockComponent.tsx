@@ -75,7 +75,7 @@ export const CodeBlockComponent = ({ node, updateAttributes, editor }: NodeViewP
 
       <pre className="!m-0 overflow-x-auto !bg-transparent px-5 py-4 font-mono text-sm leading-[1.8] custom-scrollbar">
         {/* the hljs class maps the lowlight tokens to code-theme.css */}
-        <NodeViewContent as="code" className={`hljs language-${language}`} />
+        <NodeViewContent<'code'> as="code" className={`hljs language-${language}`} />
       </pre>
     </NodeViewWrapper>
   );

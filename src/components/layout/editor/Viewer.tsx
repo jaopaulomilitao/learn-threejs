@@ -30,9 +30,16 @@ interface ViewerProps {
 const Viewer: React.FC<ViewerProps> = ({ content }) => {
   const editor = useEditor({
     editable: false, // ISSO É O QUE FAZ A MÁGICA DE SER APENAS LEITURA
+    // renders on the client only (required by tiptap 3 when the page is server-rendered)
+    immediatelyRender: false,
     extensions: [
       StarterKit.configure({
-        codeBlock: false, 
+        codeBlock: false,
+        // starter kit v3 bundles these; link is configured below and the others were not used in v2
+        link: false,
+        underline: false,
+        listKeymap: false,
+        trailingNode: false,
       }),
       ListItem,
       BulletList.configure({ HTMLAttributes: { class: 'list-disc ml-4' } }),
