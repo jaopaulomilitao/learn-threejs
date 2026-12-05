@@ -1,4 +1,9 @@
+// target: tailwind 3.4 (current version of the project)
 import type { Config } from "tailwindcss";
+
+// builds a color that accepts tailwind opacity modifiers (bg-card/60) from a css variable
+const token = (name: string) =>
+  `color-mix(in oklab, var(--${name}) calc(<alpha-value> * 100%), transparent)`;
 
 const config = {
   darkMode: ["class"],
@@ -7,68 +12,72 @@ const config = {
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/features/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/lib/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   prefix: "",
   theme: {
     container: {
       center: true,
       padding: "2rem",
-      screens: {
-        "2xl": "1400px",
-      },
+      screens: { "2xl": "1400px" },
     },
     extend: {
       fontFamily: {
-        sans: ["var(--font-inter)", "sans-serif"],
-        geist: ["var(--font-geist-sans)", "sans-serif"],
-        dm: ["var(--font-dm-sans)", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-geist-sans)", "system-ui", "sans-serif"],
+        sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
       },
       colors: {
-        'main-white': '#F5F6F7',
-        'main-black': '#334155',
-        'main-red': '#FF4B4B',
-        'main-green': '#00D287',
-        'main-blue': '#1E88E5',
-        border: "var(--border)",
-        input: "var(--input)",
-        ring: "var(--ring)",
-        background: "var(--background)",
-        foreground: "var(--foreground)",
-        primary: {
-          DEFAULT: "var(--primary)",
-          foreground: "var(--primary-foreground)",
+        background: token("background"),
+        foreground: token("foreground"),
+        panel: token("panel"),
+        border: token("border"),
+        input: token("input"),
+        ring: token("ring"),
+        primary: { DEFAULT: token("primary"), foreground: token("primary-foreground") },
+        secondary: { DEFAULT: token("secondary"), foreground: token("secondary-foreground") },
+        muted: { DEFAULT: token("muted"), foreground: token("muted-foreground") },
+        accent: { DEFAULT: token("accent"), foreground: token("accent-foreground") },
+        destructive: { DEFAULT: token("destructive"), foreground: token("destructive-foreground") },
+        popover: { DEFAULT: token("popover"), foreground: token("popover-foreground") },
+        card: { DEFAULT: token("card"), foreground: token("card-foreground") },
+        // rgb axes: x = prática, y = progresso, z = foco. "-fg" variants are safe for text.
+        axis: {
+          x: token("axis-x"),
+          y: token("axis-y"),
+          z: token("axis-z"),
+          "x-fg": token("axis-x-fg"),
+          "y-fg": token("axis-y-fg"),
+          "z-fg": token("axis-z-fg"),
         },
-        secondary: {
-          DEFAULT: "var(--secondary)",
-          foreground: "var(--secondary-foreground)",
-        },
-        destructive: {
-          DEFAULT: "var(--destructive)",
-          foreground: "var(--destructive-foreground)",
-        },
-        muted: {
-          DEFAULT: "var(--muted)",
-          foreground: "var(--muted-foreground)",
-        },
-        accent: {
-          DEFAULT: "var(--accent)",
-          foreground: "var(--accent-foreground)",
-        },
-        popover: {
-          DEFAULT: "var(--popover)",
-          foreground: "var(--popover-foreground)",
-        },
-        card: {
-          DEFAULT: "var(--card)",
-          foreground: "var(--card-foreground)",
-        },
+        light: token("light"),
+        // deprecated: kept only while screens are migrated (see docs/migracao). remove in the last pr.
+        "main-white": "#F5F6F7",
+        "main-black": "#334155",
+        "main-red": "#FF4B4B",
+        "main-green": "#00D287",
+        "main-blue": "#1E88E5",
       },
       borderRadius: {
+        // chips 6 · fields 10 · cards 14 · buttons pill
+        sm: "6px",
+        md: "8px",
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        xl: "14px",
       },
-      // ANIMAÇÕES DO SHADCN ADICIONADAS AQUI
+      transitionTimingFunction: {
+        out: "var(--ease-out)",
+        raise: "var(--ease-raise)",
+        "in-out": "var(--ease-in-out)",
+        exit: "var(--ease-exit)",
+        push: "var(--ease-push)",
+        spring: "var(--ease-spring)",
+      },
+      transitionDuration: {
+        fast: "120ms",
+        base: "200ms",
+        slow: "320ms",
+      },
       keyframes: {
         "accordion-down": {
           from: { height: "0" },
@@ -80,8 +89,8 @@ const config = {
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
+        "accordion-down": "accordion-down 200ms var(--ease-out)",
+        "accordion-up": "accordion-up 200ms var(--ease-exit)",
       },
     },
   },

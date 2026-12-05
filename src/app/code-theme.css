@@ -1,0 +1,116 @@
+/*
+ * graphics is cool — highlight.js theme "eixos"
+ * replaces: @import 'highlight.js/styles/atom-one-dark.css';
+ *
+ * rule: axis colors (x/y/z) never appear inside code. they belong to the ui.
+ * every token below passes 4.5:1 on --code-bg in both themes.
+ */
+
+:root {
+  --code-bg: #f3f3f0;
+  --code-bar: #ebebe7;
+  --code-fg: #2a2c31;
+  --code-muted: #6b6f77;
+  --code-gutter: #a3a6ad;
+  --code-keyword: #1b5fc4;
+  --code-type: #8a5a00;
+  --code-function: #0b7a4c;
+  --code-number: #b4402a;
+  --code-string: #4d7a12;
+  --code-property: #101114;
+  --code-comment: #6b6f77;
+}
+
+.dark {
+  --code-bg: #0b0c0f;
+  --code-bar: rgb(255 255 255 / 0.03);
+  --code-fg: #c4c7cd;
+  --code-muted: #8e929b;
+  --code-gutter: #4a4e56;
+  --code-keyword: #8db9ff;
+  --code-type: #f2c66d;
+  --code-function: #7fe0b4;
+  --code-number: #ffa88f;
+  --code-string: #b8e08a;
+  --code-property: #edeef0;
+  --code-comment: #7c818a;
+}
+
+.hljs {
+  color: var(--code-fg);
+  background: transparent;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-section,
+.hljs-link {
+  color: var(--code-keyword);
+}
+
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-type,
+.hljs-built_in,
+.hljs-selector-class {
+  color: var(--code-type);
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-function .hljs-title {
+  color: var(--code-function);
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet {
+  color: var(--code-number);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-template-tag,
+.hljs-addition {
+  color: var(--code-string);
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-property,
+.hljs-variable.language_,
+.hljs-template-variable,
+.hljs-selector-id {
+  color: var(--code-property);
+}
+
+.hljs-variable,
+.hljs-params {
+  color: var(--code-fg);
+}
+
+.hljs-punctuation,
+.hljs-operator,
+.hljs-meta,
+.hljs-tag {
+  color: var(--code-muted);
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--code-comment);
+  font-style: italic;
+}
+
+.hljs-deletion {
+  color: var(--destructive);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 600;
+}
