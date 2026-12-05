@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTeamStore } from "../store/useTeamStore";
 import { FiPlus, FiTrash2, FiAward, FiUserMinus, FiSearch } from "react-icons/fi";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@nextui-org/react";
 import { toast } from "sonner";
-import { useReward } from "react-rewards";
+import { confetti, useReward } from "react-rewards";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const TeamCard = ({ team, students, unassignedStudents, removeTeam, assignStudent, awardPixels }: any) => {
@@ -24,14 +24,11 @@ const TeamCard = ({ team, students, unassignedStudents, removeTeam, assignStuden
     const [amountStr, setAmountStr] = useState("");
     
     // initializes the confetti animation mapped to this specific team's button
-    const { reward, isAnimating } = useReward(`reward-${team.id}`, 'confetti', {
-        position: 'absolute',
+    const rewardOrigin = useRef<HTMLSpanElement>(null);
+    const { reward, isAnimating } = useReward(rewardOrigin, confetti, {
         angle: 90,
         spread: 60,
-        elementCount: 80,
-        startVelocity: 25,
-        lifetime: 200,
-        zIndex: 50,
+        count: 80,
     });
 
     const handleAwardCustom = () => {
@@ -114,7 +111,7 @@ const TeamCard = ({ team, students, unassignedStudents, removeTeam, assignStuden
                         className="relative px-4 py-2 bg-main-black border border-slate-200 rounded-lg text-sm font-bold text-white hover:bg-main-black/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                         {/* anchor for the confetti explosion */}
-                        <span id={`reward-${team.id}`} className="absolute top-1/2 left-1/2" />
+                        <span ref={rewardOrigin} className="absolute top-1/2 left-1/2" />
                         Aplicar
                     </button>
                 </div>

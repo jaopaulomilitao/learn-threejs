@@ -1,9 +1,7 @@
 import { create } from "zustand";
 import {
-  NodeChange,
-  EdgeChange,
-  applyNodeChanges,
-  applyEdgeChanges,
+  NodeChangeset,
+  EdgeChangeset,
   Edge,
   Connection,
   addEdge,
@@ -18,8 +16,8 @@ interface RoadmapState {
   isLoading: boolean;
 
   loadRoadmap: () => Promise<void>;
-  onNodesChange: (changes: NodeChange<CustomNode>[]) => void;
-  onEdgesChange: (changes: EdgeChange[]) => void;
+  onNodesChange: (changes: NodeChangeset<CustomNode>) => void;
+  onEdgesChange: (changes: EdgeChangeset<Edge>) => void;
   onConnect: (connection: Connection) => void;
   openQuestSheet: (node: CustomNode) => void;
   closeQuestSheet: () => void;
@@ -58,8 +56,8 @@ export const useRoadmapStore = create<RoadmapState>((set, get) => ({
     }
   },
 
-  onNodesChange: (changes) => set({ nodes: applyNodeChanges(changes, get().nodes) as CustomNode[] }),
-  onEdgesChange: (changes) => set({ edges: applyEdgeChanges(changes, get().edges) }),
+  onNodesChange: (changes) => set({ nodes: changes.applyTo(get().nodes) }),
+  onEdgesChange: (changes) => set({ edges: changes.applyTo(get().edges) }),
   onConnect: (connection) => set({ edges: addEdge(connection, get().edges) }),
   
   openQuestSheet: (node) => set({ selectedQuest: node, isSheetOpen: true }),
