@@ -15,7 +15,7 @@ import dynamic from 'next/dynamic';
 
 // dynamically imports lottie to completely disable server-side rendering for this component
 const Lottie = dynamic(() => import('react-lottie'), { ssr: false });
-import animationData from '@/../../public/looties/duck-talk.json'; 
+import animationData from '../../../public/looties/duck-talk.json'; 
 
 const EditPage = () => {
     const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);

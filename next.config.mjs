@@ -9,10 +9,6 @@ const nextConfig = {
       },
     ],
   },
-  eslint: {
-    // ignora erros de eslint durante o build na vercel
-    ignoreDuringBuilds: true,
-  },
   typescript: {
     // ignora erros de tipagem durante o build na vercel
     ignoreBuildErrors: true,
