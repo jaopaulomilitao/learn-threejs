@@ -17,7 +17,8 @@ export const CodeBlockComponent = ({ node, updateAttributes, editor }: NodeViewP
   return (
     <NodeViewWrapper 
       // is added the 'not-prose' class to protect the syntax highlighting from tailwind typography
-      className="not-prose relative my-6 rounded-xl overflow-hidden shadow-xl border border-main-black/30"
+      // "dark" scopes the dark code-theme tokens to this fixed dark block until pr 3 restyles it
+      className="dark not-prose relative my-6 rounded-xl overflow-hidden shadow-xl border border-main-black/30"
       style={{ backgroundColor: '#334155', color: '#f8fafc' }} 
     >
       
