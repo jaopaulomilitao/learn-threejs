@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useRef, useState, useEffect, useMemo } from "react";
+import React, { Suspense, useRef, useState, useEffect, useMemo, useSyncExternalStore } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   useGLTF,
@@ -11,10 +11,11 @@ import {
   ContactShadows,
   useAnimations,
   TransformControls,
-  Html,
+  useProgress,
 } from "@react-three/drei";
 import * as THREE from "three";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import {
   EffectComposer,
   Bloom,
@@ -22,10 +23,55 @@ import {
   Vignette,
   SMAA,
 } from "@react-three/postprocessing";
-import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import { useLessonStore } from "@/features/lessons/store/useLessonStore";
 
-// é passada a função onloaded como propriedade para avisar o fim do suspense
-function ClassroomScene({ onLoaded }: { onLoaded: () => void }) {
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+// follows the system "reduce motion" setting, also when it changes while the page is open
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const media = window.matchMedia(REDUCED_MOTION_QUERY);
+      media.addEventListener("change", onChange);
+      return () => media.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
+    () => false,
+  );
+}
+
+// where the draggable light starts, also shown in the inspector until it moves
+const LIGHT_START: [number, number, number] = [-0.2, 0.9, -0.5];
+
+const LIGHT_INITIAL = { color: "#ffcc00", intensity: 12, position: LIGHT_START };
+
+const AXES = [
+  { axis: "x", className: "text-axis-x-fg" },
+  { axis: "y", className: "text-axis-y-fg" },
+  { axis: "z", className: "text-axis-z-fg" },
+] as const;
+
+type Vec3 = [number, number, number];
+
+type LightState = {
+  color: string;
+  intensity: number;
+  position: Vec3;
+};
+
+interface ClassroomSceneProps {
+  // tells the page that the suspense boundary resolved
+  onLoaded: () => void;
+  reducedMotion: boolean;
+  light: LightState;
+  // reports where the light was dragged, for the inspector
+  onLightMove: (position: Vec3) => void;
+}
+
+function ClassroomScene({ onLoaded, reducedMotion, light, onLightMove }: ClassroomSceneProps) {
   const groupRef = useRef<THREE.Group>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera>(null);
   const sphereRef = useRef<THREE.Mesh>(null!);
@@ -35,8 +81,7 @@ function ClassroomScene({ onLoaded }: { onLoaded: () => void }) {
   const { actions } = useAnimations(animations, groupRef);
   const [isDragging, setIsDragging] = useState(false);
 
-  const [lightColor, setLightColor] = useState("#ffcc00");
-  const [lightIntensity, setLightIntensity] = useState(12);
+  const { color: lightColor, intensity: lightIntensity } = light;
 
   const movementAmplitude = 0.5;
   const basePosition = { x: 0.9, y: 1.2, z: 2.8 };
@@ -45,7 +90,7 @@ function ClassroomScene({ onLoaded }: { onLoaded: () => void }) {
     return size.width < 768 ? 55 : 35;
   }, [size.width]);
 
-  // é disparado o evento de carregamento concluído assim que o componente é montado
+  // reports the end of loading as soon as the scene mounts
   useEffect(() => {
     onLoaded();
   }, [onLoaded]);
@@ -80,8 +125,15 @@ function ClassroomScene({ onLoaded }: { onLoaded: () => void }) {
     });
   }, [scene]);
 
+  // the camera drifts with the mouse; reduced motion keeps it still
   useFrame((state) => {
     if (!cameraRef.current || isDragging) return;
+
+    // the camera still has to aim at the room, it just stops following the mouse
+    if (reducedMotion) {
+      cameraRef.current.lookAt(0, 0.4, 0);
+      return;
+    }
 
     const targetX = basePosition.x + state.mouse.x * movementAmplitude;
     const targetY = basePosition.y + state.mouse.y * movementAmplitude;
@@ -111,54 +163,15 @@ function ClassroomScene({ onLoaded }: { onLoaded: () => void }) {
 
       <Environment preset="apartment" />
 
-      <Html
-        position={[-1, 1, -0.3]}
-        center
-        className="pointer-events-auto"
-      >
-        <div 
-          className="bg-slate-900/80 backdrop-blur-md p-4 rounded-2xl border border-white/10 shadow-2xl flex flex-col gap-4 w-48"
-          onPointerDown={(e) => e.stopPropagation()}
-        >
-          <div className="flex flex-col gap-1">
-            <label className="text-white/80 text-xs font-semibold uppercase tracking-wider">
-              cor da luz
-            </label>
-            <input
-              type="color"
-              value={lightColor}
-              onChange={(e) => setLightColor(e.target.value)}
-              className="w-full h-8 rounded cursor-pointer bg-transparent border-0 p-0"
-            />
-          </div>
-          
-          <div className="flex flex-col gap-1">
-            <div className="flex justify-between items-center">
-              <label className="text-white/80 text-xs font-semibold uppercase tracking-wider">
-                intensidade
-              </label>
-              <span className="text-white/50 text-xs font-mono">
-                {lightIntensity.toFixed(1)}
-              </span>
-            </div>
-            <input
-              type="range"
-              min="6"
-              max="18"
-              step="0.5"
-              value={lightIntensity}
-              onChange={(e) => setLightIntensity(parseFloat(e.target.value))}
-              className="w-full accent-[#ffcc00] cursor-pointer"
-            />
-          </div>
-        </div>
-      </Html>
-
       <TransformControls
         mode="translate"
-        position={[-0.2, 0.9, -0.5]}
+        position={LIGHT_START}
         onMouseDown={() => setIsDragging(true)}
         onMouseUp={() => setIsDragging(false)}
+        onObjectChange={() => {
+          const { x, y, z } = sphereRef.current.getWorldPosition(new THREE.Vector3());
+          onLightMove([x, y, z]);
+        }}
       >
         <mesh ref={sphereRef} castShadow>
           <sphereGeometry args={[0.18, 32, 32]} />
@@ -188,7 +201,7 @@ function ClassroomScene({ onLoaded }: { onLoaded: () => void }) {
         shadow-bias={0.0001}
       />
 
-      <Float speed={1.5} rotationIntensity={0.1} floatIntensity={0.4}>
+      <Float enabled={!reducedMotion} speed={1.5} rotationIntensity={0.1} floatIntensity={0.4}>
         <Center top position={[0, -0.5, 0]}>
           <group ref={groupRef}>
             <primitive
@@ -231,88 +244,183 @@ function ClassroomScene({ onLoaded }: { onLoaded: () => void }) {
   );
 }
 
+// light inspector, docked under the header; hidden below 900px, where it would cover the scene
+function LightInspector({ light, onChange }: { light: LightState; onChange: (light: LightState) => void }) {
+  return (
+    <section
+      aria-labelledby="light-inspector-title"
+      className="surface-card pointer-events-auto absolute left-8 top-24 flex w-56 flex-col gap-4 rounded-xl p-4 max-[900px]:hidden"
+    >
+      <h2 id="light-inspector-title" className="font-mono text-sm font-normal tracking-normal">pointLight</h2>
+
+      <div className="flex items-center justify-between gap-3">
+        <Label htmlFor="light-color">Cor</Label>
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-xs text-muted-foreground">{light.color}</span>
+          <input
+            id="light-color"
+            type="color"
+            value={light.color}
+            onChange={(e) => onChange({ ...light, color: e.target.value })}
+            className="h-7 w-10 cursor-pointer rounded-sm border border-input bg-transparent p-0.5"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <Label htmlFor="light-intensity">Intensidade</Label>
+          <span className="font-mono text-xs text-muted-foreground">{light.intensity.toFixed(1)}</span>
+        </div>
+        <input
+          id="light-intensity"
+          type="range"
+          min="6"
+          max="18"
+          step="0.5"
+          value={light.intensity}
+          onChange={(e) => onChange({ ...light, intensity: parseFloat(e.target.value) })}
+          className="w-full cursor-pointer"
+          style={{ accentColor: light.color }}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-[13px] font-medium text-foreground">Posição</span>
+        <p className="sr-only">Arraste a esfera de luz na cena para mudar a posição.</p>
+        <div className="grid grid-cols-3 gap-1.5">
+          {AXES.map(({ axis, className }, index) => (
+            <span
+              key={axis}
+              className={cn("surface-tint flex items-baseline justify-between rounded-sm px-2 py-1 font-mono text-xs", className)}
+            >
+              {axis}
+              <span className="text-foreground">{light.position[index].toFixed(2)}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function HomePage() {
-  const router = useRouter();
   const [hasMounted, setHasMounted] = useState(false);
-  // é criado o estado para rastrear o carregamento do modelo 3d
+  // tracks the 3d model loading, to fade the loading screen out
   const [isSceneLoaded, setIsSceneLoaded] = useState(false);
+  const { progress } = useProgress();
+  const reducedMotion = usePrefersReducedMotion();
+  const [light, setLight] = useState<LightState>(LIGHT_INITIAL);
+
+  // "start with the first lesson" goes straight to it once the list is in; until then, to /learn
+  const lessons = useLessonStore((state) => state.lessons);
+  const loadLessons = useLessonStore((state) => state.loadLessons);
+  const firstLesson = lessons.find((lesson) => lesson.visible !== false && lesson.id);
 
   useEffect(() => {
     setHasMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (lessons.length === 0) loadLessons();
+  }, [lessons.length, loadLessons]);
+
   if (!hasMounted) return null;
 
+  const percent = Math.round(progress);
+
   return (
-    <main className="relative w-full h-screen bg-[#F8FAFC] overflow-hidden">
-      
-      {/* é renderizada a tela de loading com transição de opacidade via tailwind */}
-      <div 
-        className={`absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#F8FAFC] transition-opacity duration-1000 ease-in-out ${
-          isSceneLoaded ? "opacity-0 pointer-events-none" : "opacity-100"
-        }`}
-      >
-        <div className="w-12 h-12 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin mb-4" />
-        <span className="text-slate-800 font-mono text-sm tracking-widest uppercase">
-          calma só um pouquinho...
-        </span>
-      </div>
-
-      {/* é renderizada a interface principal separada do fundo, usando z-20 para ficar sobre a cena */}
-      <div 
-        className={`absolute inset-0 z-20 pointer-events-none transition-all duration-1000 delay-500 ease-out ${
-          isSceneLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-        }`}
-      >
-        <div className="absolute z-20 flex flex-col items-center gap-1 text-[10px] sm:text-xs text-slate-300 top-6 lg:top-auto lg:bottom-6 left-1/2 -translate-x-1/2 pointer-events-auto bg-slate-900/80 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/10 shadow-xl w-[90%] sm:w-max text-center">
-          <div className="flex items-center justify-center gap-2">
-            <span>Desenvolvido por <span className="font-bold">João Paulo Militão</span></span>
-            <a href="https://github.com/jaopaulomilitao" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
-              <FaGithub size={14} />
-            </a>
-            <a href="https://www.linkedin.com/in/joao-paulo-militao/" target="_blank" rel="noreferrer" className="hover:text-[#0A66C2] transition-colors">
-              <FaLinkedin size={14} />
-            </a>
-          </div>
-
-          <div className="flex items-center justify-center gap-2">
-            <span>Orientado por <span className="font-bold">Iális Cavalcante de Paula Junior</span></span>
-            <a href="https://www.linkedin.com/in/ialis-cavalcante-046b3513/" target="_blank" rel="noreferrer" className="hover:text-[#0A66C2] transition-colors">
-              <FaLinkedin size={14} />
-            </a>
-          </div>
-          <span className="font-mono text-[10px] mt-0.5 opacity-50">v0.2.0</span>
-        </div>
-
-        <section className="absolute inset-0 flex items-end justify-center md:justify-end p-8 md:p-12 pointer-events-none">
-          <div className="flex flex-col items-start bg-white/80 backdrop-blur-xl p-8 rounded-[32px] border border-white/50 shadow-2xl max-w-sm pointer-events-auto">
-            <img src="/ui/logo-horizontal.svg" alt="Logo" className="h-10 mb-6" />
-            <h1 className="text-4xl font-black text-slate-800 mb-2 tracking-tight leading-none">
-              Explore a computação gráfica.
-            </h1>
-            <p className="text-slate-600 mb-8 text-sm font-medium leading-relaxed">
-              Domine os fundamentos da computação gráfica de um jeito prático, visual e divertido.
-            </p>
-            <button
-              onClick={() => router.push("/login")}
-              className="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold text-sm hover:bg-slate-700 transition-all shadow-lg active:scale-95"
-            >
-              Entrar na Plataforma
-            </button>
-          </div>
-        </section>
-      </div>
-
-      {/* o fundo pontilhado é movido para cá, com z-0, garantindo que o canvas 3d renderize por cima */}
+    <main className="relative h-dvh w-full overflow-hidden bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[32px_32px]">
+      {/* loading screen with the real gltf progress */}
       <div
-        className="absolute inset-0 z-0 opacity-[0.3] pointer-events-none"
-        style={{
-          backgroundImage: "radial-gradient(#334155 1px, transparent 1px)",
-          backgroundSize: "32px 32px",
-        }}
-      />
+        aria-hidden={isSceneLoaded}
+        className={cn(
+          "absolute inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-background transition-opacity duration-slow ease-out",
+          isSceneLoaded && "pointer-events-none opacity-0",
+        )}
+      >
+        <div
+          role="progressbar"
+          aria-label="Carregando a cena 3D"
+          aria-valuenow={percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="surface-field h-1.5 w-32 overflow-hidden rounded-full"
+        >
+          <div
+            className="h-full rounded-full bg-foreground transition-[width] duration-base ease-out"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <span className="font-mono text-xs text-muted-foreground">carregando cena · {percent}%</span>
+      </div>
 
-      {/* é envolvido o canvas com z-10 para ter certeza da ordem de empilhamento */}
+      {/* interface over the scene; only its controls take the pointer, so the light stays draggable */}
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-0 z-20 transition-[opacity,translate] duration-slow ease-out",
+          isSceneLoaded ? "opacity-100" : "translate-y-2 opacity-0",
+        )}
+      >
+        <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-4 bg-linear-to-b from-background via-background/80 to-transparent px-4 pb-10 pt-4 md:px-8">
+          {/* eslint-disable-next-line @next/next/no-img-element -- small svg, same as the sidebar */}
+          <img src="/ui/logo-horizontal.svg" alt="Graphics is Cool" className="pointer-events-auto h-9" />
+          <nav aria-label="Principal" className="pointer-events-auto flex items-center gap-1">
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/learn">Lições</Link>
+            </Button>
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/roadmap">Roadmap</Link>
+            </Button>
+            <Button variant="secondary" size="sm" asChild className="ml-1">
+              <Link href="/login">Entrar</Link>
+            </Button>
+          </nav>
+        </header>
+
+        <LightInspector light={light} onChange={setLight} />
+
+        <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-background via-background/90 to-transparent pt-32">
+          <section className="pointer-events-auto flex max-w-xl flex-col gap-4 px-4 pb-8 md:px-8 md:pb-10">
+            <h1 className="text-4xl md:text-5xl">Aprenda computação gráfica mexendo na luz.</h1>
+            <p className="text-[15px] leading-relaxed text-muted-foreground md:text-base">
+              Lições práticas de Three.js da disciplina de Computação Gráfica da UFC Sobral. Arraste a luz da cena e veja a sombra responder.
+            </p>
+            <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+              <Button variant="practice" size="lg" asChild>
+                <Link href={firstLesson ? `/learn/${firstLesson.id}` : "/learn"}>
+                  Começar pela primeira lição
+                  <ArrowRight />
+                </Link>
+              </Button>
+              <Button variant="secondary" size="lg" asChild>
+                <Link href="/login">Já tenho conta</Link>
+              </Button>
+            </div>
+          </section>
+
+          <footer className="pointer-events-auto flex flex-col gap-1 border-t border-border px-4 py-3 text-[13px] text-muted-foreground md:flex-row md:items-center md:justify-between md:px-8">
+            <p>
+              Desenvolvido por <span className="text-foreground">João Paulo Militão</span> (
+              <a href="https://github.com/jaopaulomilitao" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
+                GitHub<span className="sr-only"> (abre em nova aba)</span>
+              </a>
+              ,{" "}
+              <a href="https://www.linkedin.com/in/joao-paulo-militao/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
+                LinkedIn<span className="sr-only"> (abre em nova aba)</span>
+              </a>
+              ). Orientado por <span className="text-foreground">Iális Cavalcante de Paula Junior</span> (
+              <a href="https://www.linkedin.com/in/ialis-cavalcante-046b3513/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
+                LinkedIn<span className="sr-only"> (abre em nova aba)</span>
+              </a>
+              ).
+            </p>
+            <span className="font-mono">v0.2.0</span>
+          </footer>
+        </div>
+      </div>
+
+      {/* the canvas sits above the dot grid and below the interface */}
       <div className="absolute inset-0 z-10">
         <Canvas
           shadows
@@ -324,7 +432,12 @@ export default function HomePage() {
           }}
         >
           <Suspense fallback={null}>
-            <ClassroomScene onLoaded={() => setIsSceneLoaded(true)} />
+            <ClassroomScene
+              onLoaded={() => setIsSceneLoaded(true)}
+              reducedMotion={reducedMotion}
+              light={light}
+              onLightMove={(position) => setLight((current) => ({ ...current, position }))}
+            />
           </Suspense>
         </Canvas>
       </div>
