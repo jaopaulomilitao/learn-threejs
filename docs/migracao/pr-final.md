@@ -6,7 +6,7 @@
 
 ## Nova identidade visual: "Eixos de luz"
 
-Oi, João! Este PR traz uma nova identidade visual para o Graphics IsCool, feita num fork em fases pequenas. A lógica da plataforma (Firebase, stores, rotas, cena 3D) não muda: o trabalho é de interface, acessibilidade e consistência.
+Oi, João! Este PR traz uma nova identidade visual para o Graphics IsCool, feita num fork em fases pequenas. O trabalho é de interface, acessibilidade e consistência. A lógica da plataforma (Firebase, rotas, cena 3D) não muda, com uma exceção: os dados das lições passaram para um cache compartilhado (veja "Cache das lições" abaixo).
 
 ### A ideia
 
@@ -53,12 +53,25 @@ Resumo das regras: `docs/DESIGN.md`. Detalhes e motivos: `docs/identidade/`.
 - `alert()` e `window.confirm()` viraram toasts e diálogos.
 - `prefers-reduced-motion` passa a ser respeitado, inclusive na câmera da cena 3D.
 
+### Cache das lições
+
+Salvar uma prática só atualizava a sidebar depois de recarregar a página. A causa: a sidebar, o `useLessonStore` e a página da lição guardavam cada um a sua cópia das lições.
+
+- Agora os dados vêm de um cache único do TanStack Query (`src/features/lessons/api/queries.ts`).
+- Salvar, ocultar, reordenar e excluir atualizam a lista na hora. Se a gravação falhar, a lista volta ao estado anterior e aparece um aviso.
+- O `useLessonStore` ficou só com estado de interface: o tópico ativo e a lição selecionada.
+- As stores de equipes e do roadmap não mudaram.
+
 ### Dependências
 
 - Atualizadas para as versões atuais: Next 16, React 19, Tailwind 4 (tema no `@theme` do `globals.css`, sem `tailwind.config.ts`), TipTap 3, `@react-three/fiber` 9, `@xyflow/react` 13, Firebase 12, ESLint 10 (flat config), TypeScript 7.
 - Gerenciador de pacotes: pnpm (`pnpm-lock.yaml`; o `package-lock.json` estava desatualizado e foi removido).
-- Removidas: `@nextui-org/react`, `@nextui-org/skeleton`, `react-icons` (ícones unificados em `lucide-react`)
-- Adicionadas: <!-- ex.: @tailwindcss/typography -->
+- Removidas: `@nextui-org/react`, `@nextui-org/skeleton`, `react-icons` (ícones unificados em `lucide-react`), `react-rewards`, `tailwindcss-animate` e `@types/uuid`.
+- Adicionadas: `@tanstack/react-query` (cache das lições).
+- Adicionadas só para desenvolvimento:
+  - `@tailwindcss/postcss` (Tailwind 4);
+  - `@typescript/native` (TypeScript 7);
+  - `@tanstack/react-query-devtools`: painel que aparece só no `pnpm dev` e não vai para a produção.
 
 ### Decisões que deixei fáceis de mudar
 
@@ -70,6 +83,7 @@ Resumo das regras: `docs/DESIGN.md`. Detalhes e motivos: `docs/identidade/`.
 
 1. `pnpm install --frozen-lockfile && pnpm dev`
 2. Navegar como visitante, aluno e admin: landing → login → lição → roadmap → equipe.
-3. Ligar "reduzir movimento" no sistema e repetir.
+3. Como admin, mudar o título de uma prática e salvar: a sidebar mostra o título novo sem recarregar a página.
+4. Ligar "reduzir movimento" no sistema e repetir.
 
 Qualquer ajuste, é só comentar aqui que eu faço no fork e o PR se atualiza.
