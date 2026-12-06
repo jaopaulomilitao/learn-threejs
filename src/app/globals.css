@@ -62,13 +62,6 @@
   --color-axis-z-fg: var(--axis-z-fg);
   --color-light: var(--light);
 
-  /* deprecated: kept only while screens are migrated (see docs/migracao). remove in the last pr. */
-  --color-main-white: #f5f6f7;
-  --color-main-black: #334155;
-  --color-main-red: #ff4b4b;
-  --color-main-green: #00d287;
-  --color-main-blue: #1e88e5;
-
   /* chips 6 · fields 10 · cards 14 · buttons pill */
   --radius-sm: 6px;
   --radius-md: 8px;

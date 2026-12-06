@@ -299,15 +299,9 @@ importers:
       react-dom:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
-      react-icons:
-        specifier: ^5.7.0
-        version: 5.7.0(react@19.3.1)
       react-lottie:
         specifier: ^2.5.3
         version: 2.5.3(react@19.3.1)
-      react-rewards:
-        specifier: ^3.2.0
-        version: 3.2.0(react@19.3.1)
       shadcn:
         specifier: ^4.24.1
         version: 4.24.1
@@ -4429,11 +4423,6 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
-  react-icons@5.7.0:
-    resolution: {integrity: sha512-LBLy340Rzqy6+/yVhZKT3B/QpP1BZaesGqasf09HPOBzRarcDIFH0WwXlXQfE7q7ipxK4MSiC5DIBWURCny6fw==}
-    peerDependencies:
-      react: '*'
-
   react-is@16.13.1:
     resolution: {integrity: sha512-24e6ynE2H+OKt4kqsOvNd8kBpV65zoxbA4BVsEOB3ARVWQki/DHzaUoC5KuON/BiccDaCCTZBuOcfZs70kR8bQ==}
 
@@ -4461,11 +4450,6 @@ packages:
     peerDependenciesMeta:
       '@types/react':
         optional: true
-
-  react-rewards@3.2.0:
-    resolution: {integrity: sha512-lSoySh5WxEJLXDlSGn/UZjFWF/VB4vTCrw3aLLLWoXyG/JltFKziVDS7b+MlHrY6Ap0RW4o085/5Ctexvo3Jxw==}
-    peerDependencies:
-      react: '>=18'
 
   react-style-singleton@2.2.3:
     resolution: {integrity: sha512-b6jSvxvVnyptAiLjbkWLE/lOnR4lfTtDAl+eUC7RZy+QQWc6wRzIV2CE6xBuMmDxc2qIihtDCZD5NPOFl7fRBQ==}
@@ -9475,10 +9459,6 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-icons@5.7.0(react@19.3.1):
-    dependencies:
-      react: 19.3.1
-
   react-is@16.13.1: {}
 
   react-lottie@2.5.3(react@19.3.1):
@@ -9505,10 +9485,6 @@ snapshots:
       use-sidecar: 1.1.3(@types/react@19.3.3)(react@19.3.1)
     optionalDependencies:
       '@types/react': 19.3.3
-
-  react-rewards@3.2.0(react@19.3.1):
-    dependencies:
-      react: 19.3.1
 
   react-style-singleton@2.2.3(@types/react@19.3.3)(react@19.3.1):
     dependencies:

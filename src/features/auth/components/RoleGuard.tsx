@@ -35,7 +35,7 @@ export const RoleGuard = ({ children, allowedRoles }: RoleGuardProps) => {
     // shows a loading state while fetching auth and firestore data
     if (isLoading) {
         return (
-            <div className="flex w-full min-h-screen items-center justify-center bg-main-white">
+            <div className="flex w-full min-h-screen items-center justify-center bg-background">
                 <Skeleton className="w-64 h-8 rounded-md" />
             </div>
         );
