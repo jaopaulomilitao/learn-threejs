@@ -1,6 +1,6 @@
 # 02 · Tokens
 
-Todos os tokens vivem em CSS custom properties no `globals.css` ([base](../base/styles/globals.css)) e são expostos ao Tailwind pelo `tailwind.config.ts` ([base](../base/tailwind.config.ts)). Os nomes do shadcn foram mantidos, então os componentes de `src/components/ui/` continuam funcionando.
+Todos os tokens vivem em CSS custom properties no `globals.css` ([base](../base/styles/globals.css)) e são expostos ao Tailwind 4 pelo bloco `@theme inline` do mesmo arquivo (não há `tailwind.config.ts`). Os nomes do shadcn foram mantidos, então os componentes de `src/components/ui/` continuam funcionando.
 
 ## Cor
 
@@ -117,6 +117,6 @@ Use esta tabela ao percorrer os arquivos. As classes `main-*` continuam no confi
 | `font-black` | `font-semibold` (+ `font-display` se for título) |
 | `uppercase tracking-wider/widest` | remover; usar `text-[13px] text-muted-foreground` ou `font-mono` |
 | `rounded-2xl`, `rounded-3xl`, `rounded-[32px]` | `rounded-xl` (card) ou `rounded-full` (botão) |
-| `shadow-sm/md/lg/xl/2xl` em cards | `surface-card` (a sombra vem do sistema) |
+| `shadow-xs/sm/md/lg/xl/2xl` em cards | `surface-card` (a sombra vem do sistema) |
 | `backdrop-blur-*` em cards | remover |
 | `animate-pulse` como estado | remover; usar halo estático ou ícone |

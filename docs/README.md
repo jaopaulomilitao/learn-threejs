@@ -32,7 +32,6 @@ docs/
 └── base/                         código pronto (ver base/README.md)
     ├── styles/globals.css
     ├── styles/code-theme.css
-    ├── tailwind.config.ts
     ├── app/layout.tsx
     ├── components/ui/…           button, input, label, switch, segmented-tabs, pixel-counter, status-chip
     ├── features/roadmap/components/QuestNode.tsx

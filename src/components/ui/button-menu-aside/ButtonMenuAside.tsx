@@ -47,7 +47,7 @@ const ButtonMenuAside: React.FC<ButtonMenuAsideProps> = ({
                     'flex-1 flex items-center p-2 rounded-md transition-all duration-200 ease-in-out transform min-w-0', 
                     {
                         'bg-main-white border-main-black/10 border font-bold shadow-md scale-105': isSelected, 
-                        'bg-white hover:bg-main-white border-main-black/10 border shadow-sm hover:scale-105': !isSelected, 
+                        'bg-white hover:bg-main-white border-main-black/10 border shadow-xs hover:scale-105': !isSelected, 
                     }
                 )}
             >
@@ -69,7 +69,7 @@ const ButtonMenuAside: React.FC<ButtonMenuAsideProps> = ({
                         e.stopPropagation();
                         onDelete();
                     }}
-                    className="p-1.5 shrink-0 text-red-500 transition-opacity opacity-50 bg-white border border-red-200 rounded-md shadow-sm group-hover:opacity-100 hover:bg-red-50 hover:text-red-700"
+                    className="p-1.5 shrink-0 text-red-500 transition-opacity opacity-50 bg-white border border-red-200 rounded-md shadow-xs group-hover:opacity-100 hover:bg-red-50 hover:text-red-700"
                     title="Delete lesson"
                 >
                     <FiTrash2 size={14} />

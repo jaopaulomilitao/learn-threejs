@@ -100,7 +100,7 @@ const Login = () => {
                             onChange={(e) => setPassword(e.target.value)}
                             startContent={<MdLockOutline className="w-5 h-5 text-slate-400 mr-1" />}
                             endContent={
-                                <button className="focus:outline-none p-1" type="button" onClick={toggleVisibility} aria-label="toggle password visibility">
+                                <button className="focus:outline-hidden p-1" type="button" onClick={toggleVisibility} aria-label="toggle password visibility">
                                     {isVisible ? (
                                         <FiEyeOff className="text-lg text-slate-400 hover:text-slate-600 transition-colors pointer-events-none" />
                                     ) : (
@@ -134,9 +134,9 @@ const Login = () => {
                         </Button>
 
                         <div className="relative flex items-center py-4">
-                            <div className="flex-grow border-t border-slate-200"></div>
-                            <span className="flex-shrink-0 mx-4 text-slate-400 text-sm font-medium">ou</span>
-                            <div className="flex-grow border-t border-slate-200"></div>
+                            <div className="grow border-t border-slate-200"></div>
+                            <span className="shrink-0 mx-4 text-slate-400 text-sm font-medium">ou</span>
+                            <div className="grow border-t border-slate-200"></div>
                         </div>
 
                         {/* renders guest access button */}

@@ -1,12 +1,11 @@
 # Bases prontas para copiar
 
-Arquivos de referência da migração. **Nada aqui é importado pela aplicação**: o Tailwind só lê `src/` e o `next.config.mjs` ignora erros de tipo no build, então esta pasta não interfere no projeto. Cada arquivo diz na primeira linha para onde vai (`// destination: ...`).
+Arquivos de referência da migração. **Nada aqui é importado pela aplicação**: o `globals.css` exclui esta pasta da varredura do Tailwind (`@source not`), o ESLint a ignora e o `next.config.mjs` ignora erros de tipo no build, então ela não interfere no projeto. Cada arquivo diz na primeira linha para onde vai (`// destination: ...`).
 
 | Arquivo | Destino | Tipo |
 |---|---|---|
 | `styles/globals.css` | `src/app/globals.css` | substitui |
 | `styles/code-theme.css` | `src/app/code-theme.css` | novo |
-| `tailwind.config.ts` | `tailwind.config.ts` | substitui |
 | `app/layout.tsx` | `src/app/layout.tsx` | substitui |
 | `components/ui/button.tsx` | `src/components/ui/button.tsx` | substitui |
 | `components/ui/input.tsx` | `src/components/ui/input.tsx` | novo (sai NextUI) |
@@ -23,6 +22,6 @@ Ordem de cópia e em qual PR cada arquivo entra: [`../migracao/01-plano-de-fases
 ## Convenções seguidas
 
 - Comentários em inglês, minúsculos e com verbo direto, como pede o `project_context_ai.md` (`// fetches ...`).
-- Somente sintaxe do **Tailwind 3.4** (versão do projeto). Nada de `in-data-*`, `has-data-*` ou `ring-3`, que são do v4.
+- Sintaxe do **Tailwind 4** (versão do projeto). O tema (cores, fontes, raios, curvas e durações) está no `@theme` de `styles/globals.css`; não há `tailwind.config.ts`.
 - Ícones de `lucide-react` (já é a biblioteca configurada no `components.json`).
 - Primitivos de `radix-ui` (pacote único, já instalado).

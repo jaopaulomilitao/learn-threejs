@@ -12,7 +12,7 @@ Saem do projeto: **Inter** e **DM Sans** (carregadas no `layout.tsx` hoje, mas s
 
 ## Instalação da Funnel Display
 
-O Next 14.2.13 do projeto traz uma lista de fontes do Google anterior à Funnel Display (lançada em out/2024). Por isso o `next/font/google` provavelmente não a encontra. Use `next/font/local`:
+O projeto carrega a fonte com `next/font/local` (o arquivo já está em `src/app/fonts/`). Para instalar do zero:
 
 1. Baixe a família em <https://fonts.google.com/specimen/Funnel+Display> (botão **Get font** → **Download all**).
 2. Copie `FunnelDisplay-VariableFont_wght.ttf` para `src/app/fonts/`.
@@ -22,13 +22,15 @@ O Next 14.2.13 do projeto traz uma lista de fontes do Google anterior à Funnel 
 ```tsx
 const funnelDisplay = localFont({
   src: "./fonts/FunnelDisplay-VariableFont_wght.ttf",
-  variable: "--font-display",
+  variable: "--font-funnel-display",
   weight: "300 800",
   display: "swap",
 });
 ```
 
-Se o projeto for atualizado para Next 15 ou mais recente, dá para trocar por `import { Funnel_Display } from "next/font/google"` e apagar o arquivo local.
+A variável se chama `--font-funnel-display`, e não `--font-display`, porque o `@theme` do Tailwind 4 já define `--font-display` a partir dela (`font-display` = Funnel Display → Geist → system-ui). Com o mesmo nome, a variável apontaria para si mesma.
+
+O Next 16 já conhece a Funnel Display, então dá para trocar por `import { Funnel_Display } from "next/font/google"` (com `variable: "--font-funnel-display"`) e apagar o arquivo local. Não é necessário.
 
 ## Escala
 
@@ -57,7 +59,7 @@ Se o projeto for atualizado para Next 15 ou mais recente, dá para trocar por `i
 
 O `Viewer.tsx` usa `prose prose-slate`, mas o plugin `@tailwindcss/typography` **não está instalado**, então essas classes não fazem nada hoje. Duas opções:
 
-1. **Recomendado:** instalar `@tailwindcss/typography` e criar uma variante `prose-eixos` no `tailwind.config.ts` com os tokens acima.
+1. **Recomendado:** instalar `@tailwindcss/typography` (no Tailwind 4: `@plugin "@tailwindcss/typography";` no `globals.css`) e criar uma variante `prose-eixos` com `@utility` usando os tokens acima.
 2. Ou estilizar diretamente pelas extensões do TipTap (`HTMLAttributes: { class: ... }`), como o projeto já faz para listas e blockquote.
 
 Mapa sugerido para as extensões:

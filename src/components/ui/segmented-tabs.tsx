@@ -50,7 +50,7 @@ function SegmentedTabs({ items, value, onValueChange, className, ...props }: Seg
             key={item.value}
             value={item.value}
             className={cn(
-              "relative z-10 h-8 rounded-full px-3 text-[13px] font-medium outline-none",
+              "relative z-10 h-8 rounded-full px-3 text-[13px] font-medium outline-hidden",
               "text-muted-foreground transition-colors duration-base ease-out",
               "data-[state=active]:text-foreground",
               "focus-visible:ring-2 focus-visible:ring-ring",

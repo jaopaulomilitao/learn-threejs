@@ -31,7 +31,7 @@ export const StudentTeamView = () => {
                     <span className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Sua Equipe</span>
                     <h1 className="text-3xl font-black">{myTeam.name}</h1>
                 </div>
-                <div className="relative z-10 flex flex-col items-center bg-white/10 px-6 py-4 rounded-2xl backdrop-blur-sm border border-white/10">
+                <div className="relative z-10 flex flex-col items-center bg-white/10 px-6 py-4 rounded-2xl backdrop-blur-xs border border-white/10">
                     <span className="text-3xl font-black text-orange-400">{myTeam.totalPixelsEarned}</span>
                     <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider mt-1">Pixels Coletados</span>
                 </div>
@@ -39,7 +39,7 @@ export const StudentTeamView = () => {
                 <FiShield className="absolute -right-10 -bottom-10 text-[200px] text-white/5 pointer-events-none" />
             </div>
 
-            <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+            <div className="bg-white p-6 rounded-3xl shadow-xs border border-slate-200">
                 <h3 className="text-lg font-bold text-main-black mb-6 border-b border-slate-100 pb-4">Aliados ({myTeammates.length})</h3>
                 <div className="flex flex-col gap-3">
                     {myTeammates.map(member => (

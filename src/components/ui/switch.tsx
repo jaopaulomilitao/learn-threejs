@@ -12,7 +12,7 @@ function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimi
     <SwitchPrimitive.Root
       data-slot="switch"
       className={cn(
-        "group/switch peer inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-[3px] outline-none",
+        "group/switch peer inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-[3px] outline-hidden",
         "transition-colors duration-base ease-out",
         "data-[state=unchecked]:bg-input data-[state=checked]:bg-axis-z",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
@@ -24,7 +24,7 @@ function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimi
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
         className={cn(
-          "pointer-events-none block h-[22px] w-[42px] rounded-full bg-white shadow-sm",
+          "pointer-events-none block h-[22px] w-[42px] rounded-full bg-white shadow-xs",
           "transition-[clip-path] [transition-duration:240ms] ease-out",
           // off: keep the left 22px
           "[clip-path:inset(0_20px_0_0_round_9999px)]",

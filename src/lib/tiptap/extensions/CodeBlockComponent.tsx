@@ -29,7 +29,7 @@ export const CodeBlockComponent = ({ node, updateAttributes, editor }: NodeViewP
         {editor.isEditable ? (
             <select
               contentEditable={false}
-              className="bg-transparent border-none outline-none cursor-pointer hover:text-white transition-colors p-0 focus:ring-0"
+              className="bg-transparent border-none outline-hidden cursor-pointer hover:text-white transition-colors p-0 focus:ring-0"
               defaultValue={node.attrs.language || 'javascript'}
               onChange={(event) => updateAttributes({ language: event.target.value })}
             >
@@ -51,7 +51,7 @@ export const CodeBlockComponent = ({ node, updateAttributes, editor }: NodeViewP
 
         <button
           onClick={handleCopyCode}
-          className="flex items-center gap-1.5 hover:text-white transition-colors focus:outline-none"
+          className="flex items-center gap-1.5 hover:text-white transition-colors focus:outline-hidden"
           title="Copiar código"
         >
           {isCopied ? <FaCheck className="text-main-green" /> : <FaCopy />}
@@ -60,11 +60,11 @@ export const CodeBlockComponent = ({ node, updateAttributes, editor }: NodeViewP
       </div>
       
       <pre 
-        className="!m-0 overflow-x-auto text-sm leading-loose custom-scrollbar font-mono"
+        className="m-0! overflow-x-auto text-sm leading-loose custom-scrollbar font-mono"
         style={{ backgroundColor: 'transparent' }} 
       >
         {/* is injected the 'hljs' class directly so the highlight.js css rules map correctly */}
-        <NodeViewContent as="code" className={`hljs language-${node.attrs.language}`} />
+        <NodeViewContent<'code'> as="code" className={`hljs language-${node.attrs.language}`} />
       </pre>
 
     </NodeViewWrapper>

@@ -120,7 +120,7 @@ export default function SetupPage() {
         <div className="p-10 max-w-3xl mx-auto">
             <h1 className="text-2xl font-bold mb-4">Setup: Importação de Alunos</h1>
             <p className="mb-6 text-slate-500">
-                Este script criará as contas no Authentication e os documentos na coleção "users". 
+                Este script criará as contas no Authentication e os documentos na coleção &quot;users&quot;. 
                 A senha padrão será a matrícula do aluno.
             </p>
 

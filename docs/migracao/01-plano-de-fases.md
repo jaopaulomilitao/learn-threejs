@@ -70,7 +70,7 @@ Três pontos dependem do dono do projeto. Como ele só vai ver o trabalho no PR 
 |---|---|---|
 | Tema escuro como padrão | escuro (PR 7) | trocar `defaultTheme` para `"light"` no `layout.tsx` (uma linha) |
 | Remover `LessonList.tsx`, `ButtonMenuAside.tsx`, `ImageUploader.tsx`, `app/edit/page.tsx` | **não remover**; só marcar como sem uso no PR final | — |
-| Manter Tailwind 3.4 | manter | — |
+| Atualizar dependências (Next 16, React 19, Tailwind 4) e adotar pnpm | atualizar ([PR de dependências](#pr-de-dependências), entre o PR 1 e o PR 2) | reverter o merge desse PR |
 
 Opcional: se quiser a opinião dele antes de investir nas fases, abra uma **issue** (não um PR) no original só com essas três perguntas. O texto está em [`04-template-pr.md`](./04-template-pr.md#issue-opcional-no-original).
 
@@ -82,14 +82,25 @@ Opcional: se quiser a opinião dele antes de investir nas fases, abra uma **issu
 |---|---|
 | Copiar `base/styles/globals.css` | `src/app/globals.css` |
 | Copiar `base/styles/code-theme.css` | `src/app/code-theme.css` |
-| Copiar `base/tailwind.config.ts` (mantém `main-*` como deprecado) | `tailwind.config.ts` |
+| Copiar `base/tailwind.config.ts` (mantém `main-*` como deprecado; removido no PR de dependências, o tema foi para o `@theme` do `globals.css`) | `tailwind.config.ts` |
 | Baixar Funnel Display e copiar `base/app/layout.tsx` | `src/app/fonts/`, `src/app/layout.tsx` |
 | Remover `<Toaster>` duplicado | `src/app/(dashboard)/layout.tsx` |
 | Remover `import 'highlight.js/styles/atom-one-dark.css'` (agora no `code-theme.css`) | `globals.css` antigo |
 | Copiar primitivos | `src/components/ui/{button,input,label,switch,segmented-tabs,pixel-counter,status-chip}.tsx` |
 | Toaster com placa | `src/components/ui/sonner.tsx`: `toastOptions.classNames.toast = "surface-raise rounded-xl"` |
 
-**Verificar:** `npm run build` e `npm run lint` passam; as telas continuam reconhecíveis (fundo `#F7F7F5` quase igual ao atual); os botões shadcn existentes (`QuestSheet`) ganham o novo visual.
+**Verificar:** `pnpm build` e `pnpm lint` passam; as telas continuam reconhecíveis (fundo `#F7F7F5` quase igual ao atual); os botões shadcn existentes (`QuestSheet`) ganham o novo visual.
+
+## PR de dependências
+
+**Objetivo:** atualizar todas as dependências antes das fases de tela, sem mudar o visual.
+
+- Next 16 (Turbopack), React 19, `@react-three/fiber` 9, TipTap 3, `@xyflow/react` 13, Firebase 12, ESLint 10 com flat config (`eslint.config.mjs`), TypeScript 7 (`tsc` nativo) com o 6 por baixo para o Next e o `typescript-eslint`.
+- Tailwind 4: o tema sai do `tailwind.config.ts` e vai para o `@theme` do `globals.css`; classes renomeadas (`shadow-xs`, `outline-hidden`, `shrink-0`, `grow`, `m-0!`); `tailwindcss-animate` → `tw-animate-css`.
+- pnpm no lugar do npm: `package-lock.json` removido, versão fixada em `packageManager`, scripts de instalação bloqueados listados em `pnpm-workspace.yaml`.
+- `docs/base` acompanha: `globals.css` em v4, `tailwind.config.ts` removido, classes renomeadas.
+
+**Verificar:** as telas ficam iguais às do PR 1, exceto pelas pequenas diferenças descritas no PR (paleta `slate-*`/`orange-*` em OKLCH e `leading-relaxed` respeitado em textos com `md:text-*`).
 
 ## PR 2 — Shell do dashboard
 
@@ -136,8 +147,8 @@ Especificação: [06-componentes → Shell](../identidade/06-componentes.md#shel
 
 - `layout.tsx`: `defaultTheme="dark"`.
 - Adicionar o switch "Modo papel" (no rodapé da sidebar), usando `useTheme()` do `next-themes`.
-- Remover `main-*` do `tailwind.config.ts` (o build mostra o que ainda usa).
-- `npm uninstall react-icons` quando não houver mais imports (e `react-rewards`, se o split RGB o substituir).
+- Remover `main-*` do `@theme` do `globals.css` (o build mostra o que ainda usa).
+- `pnpm remove react-icons` quando não houver mais imports (e `react-rewards`, se o split RGB o substituir).
 - Atualizar `README.md` com um print da nova interface e um link para `docs/DESIGN.md`.
 
 ---
@@ -152,7 +163,7 @@ git checkout main
 git pull origin main
 git fetch upstream
 git merge upstream/main
-npm install && npm run build && npm run lint
+pnpm install --frozen-lockfile && pnpm build && pnpm lint
 git push origin main
 
 # opens the single pr from the fork main to the original repository
@@ -167,19 +178,17 @@ gh pr create --repo jaopaulomilitao/learn-threejs --base main --head vander-furt
 
 ## Fora do escopo
 
-- **Tailwind v4.** Resolveria as classes v4 que o shadcn gerou, mas muda a configuração inteira (CSS-first). Vale um PR próprio, depois desta migração, com os mesmos tokens.
-- **Next 15.** Permitiria `next/font/google` para a Funnel Display. Não é necessário agora.
 - **Página `setup`** (importação de alunos, uso interno). Só tirar os emoji do log, se o mantenedor quiser.
 
 ## Ordem e dependências
 
 ```
-fork ─ PR0 docs ─► PR1 fundação ─┬─► PR2 shell ─► PR3 lição
-                                 ├─► PR4 roadmap
-                                 ├─► PR5 login/equipes
-                                 └─► PR6 landing ───────────► PR7 virada
-                                                                  │
-original ◄──────────────────────── PR final (fork main → upstream main)
+fork ─ PR0 docs ─► PR1 fundação ─► deps ─┬─► PR2 shell ─► PR3 lição
+                                         ├─► PR4 roadmap
+                                         ├─► PR5 login/equipes
+                                         └─► PR6 landing ───────────► PR7 virada
+                                                                          │
+original ◄──────────────────────────────── PR final (fork main → upstream main)
 ```
 
-Os PRs 2 a 6 dependem só do PR 1 e podem ir em paralelo. O PR 7 depende de todos. Só o PR final sai do fork.
+Os PRs 2 a 6 dependem só do PR 1 e do PR de dependências e podem ir em paralelo. O PR 7 depende de todos. Só o PR final sai do fork.

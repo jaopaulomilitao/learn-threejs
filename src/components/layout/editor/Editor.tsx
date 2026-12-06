@@ -36,10 +36,19 @@ interface EditorProps {
 
 const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
   const editor = useEditor({
+    // renders on the client only (required by tiptap 3 when the page is server-rendered)
+    immediatelyRender: false,
+    // keeps the toolbar active states in sync (tiptap 3 no longer re-renders on every transaction)
+    shouldRerenderOnTransaction: true,
     extensions: [
       StarterKit.configure({
         // disables the default code block to prevent conflicts with the lowlight extension
-        codeBlock: false, 
+        codeBlock: false,
+        // starter kit v3 bundles these; link is configured below and the others were not used in v2
+        link: false,
+        underline: false,
+        listKeymap: false,
+        trailingNode: false,
       }),
       ListItem,
       BulletList.configure({
@@ -105,7 +114,7 @@ const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
   // syncs external content changes with the editor instance
   useEffect(() => {
     if (editor && content !== null && content !== editor.getHTML()) {
-      editor.commands.setContent(content, false, { preserveWhitespace: 'full' });
+      editor.commands.setContent(content, { emitUpdate: false, parseOptions: { preserveWhitespace: 'full' } });
     }
   }, [content, editor]);
 
@@ -131,7 +140,7 @@ const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
           const imageUrl = await uploadImage(file);
           editor.chain().focus().insertContent({
             type: 'image',
-            attrs: { src: imageUrl, class: 'resizable-image rounded-lg shadow-sm my-4' },
+            attrs: { src: imageUrl, class: 'resizable-image rounded-lg shadow-xs my-4' },
           }).run();
         } catch (error) {
           console.error('Erro ao fazer upload da imagem:', error);
@@ -177,7 +186,7 @@ const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
   };
 
   return (
-    <div className='bg-white p-2 md:p-6 my-3 shadow-sm border border-slate-200 rounded-2xl flex flex-col gap-6'>
+    <div className='bg-white p-2 md:p-6 my-3 shadow-xs border border-slate-200 rounded-2xl flex flex-col gap-6'>
       <div className="flex flex-wrap gap-2 p-2 bg-slate-100 rounded-xl w-full sticky top-4 z-40 border border-slate-200">
         
         <ExtensionButton icon={FaBold} isActive={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} />
@@ -210,7 +219,7 @@ const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
         <ExtensionButton icon={FaAlignJustify} isActive={editor.isActive('align', { align: 'justify' })} onClick={() => editor.chain().focus().setTextAlign('justify').run()} />
       </div>
 
-      <div className="w-full min-h-[300px] prose prose-slate max-w-none focus:outline-none">
+      <div className="w-full min-h-[300px] prose prose-slate max-w-none focus:outline-hidden">
         <EditorContent editor={editor} />
       </div>
     </div>

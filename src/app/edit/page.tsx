@@ -10,12 +10,12 @@ import Image from 'next/image';
 // imports the new sidebar instead of the old lesson list
 import Sidebar from '@/components/layout/sidebar/Sidebar';
 import { uploadImage } from '@/features/lessons/api/storage';
-import Skeleton from "@/components/ui/skeleton/Skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import dynamic from 'next/dynamic';
 
 // dynamically imports lottie to completely disable server-side rendering for this component
 const Lottie = dynamic(() => import('react-lottie'), { ssr: false });
-import animationData from '@/../../public/looties/duck-talk.json'; 
+import animationData from '../../../public/looties/duck-talk.json'; 
 
 const EditPage = () => {
     const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
@@ -192,7 +192,7 @@ const EditPage = () => {
                             
                             {/* editable header section */}
                             <div className="flex flex-col items-center w-full gap-3">
-                                <div className="w-12 h-2 rounded-full shadow-sm" style={{ backgroundColor: bgColor }} />
+                                <div className="w-12 h-2 rounded-full shadow-xs" style={{ backgroundColor: bgColor }} />
                                 <input
                                     type="color"
                                     value={bgColor}
@@ -204,13 +204,13 @@ const EditPage = () => {
                                     type="text"
                                     value={title}
                                     onChange={(e) => setTitle(e.target.value)}
-                                    className="w-full text-3xl font-extrabold tracking-tight text-center bg-transparent border-none md:text-4xl text-main-black focus:outline-none focus:ring-2 focus:ring-slate-200 rounded-md py-1"
+                                    className="w-full text-3xl font-extrabold tracking-tight text-center bg-transparent border-none md:text-4xl text-main-black focus:outline-hidden focus:ring-2 focus:ring-slate-200 rounded-md py-1"
                                     placeholder="Título da prática"
                                 />
                                 <textarea
                                     value={description}
                                     onChange={(e) => setDescription(e.target.value)}
-                                    className="w-full max-w-2xl text-base leading-relaxed text-center bg-transparent border-none resize-none text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200 rounded-md py-1"
+                                    className="w-full max-w-2xl text-base leading-relaxed text-center bg-transparent border-none resize-none text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-slate-200 rounded-md py-1"
                                     placeholder="Descrição e revisão da prática"
                                     rows={2}
                                 />
@@ -218,7 +218,7 @@ const EditPage = () => {
 
                             {/* editable banner image */}
                             <div 
-                                className="relative w-full h-[250px] md:h-[350px] overflow-hidden rounded-xl shadow-sm border border-slate-200 cursor-pointer group" 
+                                className="relative w-full h-[250px] md:h-[350px] overflow-hidden rounded-xl shadow-xs border border-slate-200 cursor-pointer group" 
                                 onClick={handleImageClick}
                             >
                                 <input
@@ -236,14 +236,14 @@ const EditPage = () => {
                                     priority
                                 />
                                 <div className="absolute inset-0 flex items-center justify-center transition-opacity duration-300 bg-black/40 opacity-0 group-hover:opacity-100">
-                                    <span className="px-4 py-2 font-semibold text-white bg-black/50 rounded-lg backdrop-blur-sm">
+                                    <span className="px-4 py-2 font-semibold text-white bg-black/50 rounded-lg backdrop-blur-xs">
                                         Clique para trocar a imagem
                                     </span>
                                 </div>
                             </div>
 
                             {/* rich text editor */}
-                            <div className="w-full p-6 mt-2 bg-white border shadow-sm md:p-10 rounded-xl border-slate-200">
+                            <div className="w-full p-6 mt-2 bg-white border shadow-xs md:p-10 rounded-xl border-slate-200">
                                 <Editor content={editorContent} onChange={setEditorContent} />
                             </div>
 
