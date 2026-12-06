@@ -16,7 +16,7 @@ import { Toaster } from "@/components/ui/sonner";
 
 const funnelDisplay = localFont({
   src: "./fonts/FunnelDisplay-VariableFont_wght.ttf",
-  variable: "--font-display",
+  variable: "--font-funnel-display",
   weight: "300 800",
   display: "swap",
 });

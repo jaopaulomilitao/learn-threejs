@@ -29,7 +29,7 @@ function Input({ className, type, startContent, endContent, ...props }: InputPro
       <input
         type={type}
         data-slot="input"
-        className="h-full min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
+        className="h-full min-w-0 flex-1 bg-transparent text-foreground outline-hidden placeholder:text-muted-foreground"
         {...props}
       />
       {endContent}

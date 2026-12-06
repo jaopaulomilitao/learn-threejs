@@ -78,7 +78,7 @@ const TeamCard = ({ team, students, unassignedStudents, removeTeam, assignStuden
     };
 
     return (
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-4 transition-all hover:border-slate-300">
+        <div className="bg-white p-6 rounded-2xl shadow-xs border border-slate-200 flex flex-col gap-4 transition-all hover:border-slate-300">
             <div className="flex justify-between items-start">
                 <div>
                     <h2 className="text-xl font-black text-main-black">{team.name}</h2>
@@ -102,7 +102,7 @@ const TeamCard = ({ team, students, unassignedStudents, removeTeam, assignStuden
                         placeholder="Qtd"
                         value={amountStr}
                         onChange={(e) => setAmountStr(e.target.value)}
-                        className="w-20 p-2 rounded-lg border border-slate-200 text-sm font-bold text-center focus:outline-none focus:border-main-black bg-white"
+                        className="w-20 p-2 rounded-lg border border-slate-200 text-sm font-bold text-center focus:outline-hidden focus:border-main-black bg-white"
                         onKeyDown={(e) => e.key === 'Enter' && handleAwardCustom()}
                     />
                     <button 
@@ -123,7 +123,7 @@ const TeamCard = ({ team, students, unassignedStudents, removeTeam, assignStuden
                 <div className="max-h-[200px] overflow-y-auto custom-scrollbar pr-1 flex flex-col gap-2">
                     {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                     {teamMembers.map((member: any) => (
-                        <div key={member.uid} className="flex justify-between items-center bg-white border border-slate-100 shadow-sm p-3 rounded-xl hover:border-slate-200 transition-colors">
+                        <div key={member.uid} className="flex justify-between items-center bg-white border border-slate-100 shadow-xs p-3 rounded-xl hover:border-slate-200 transition-colors">
                             <div className="flex flex-col min-w-0">
                                 <span className="text-sm font-bold text-main-black truncate">{member.name}</span>
                                 <span className="text-xs font-semibold text-orange-500">{member.pixels} pixels</span>
@@ -147,7 +147,7 @@ const TeamCard = ({ team, students, unassignedStudents, removeTeam, assignStuden
                             e.target.value = ""; 
                         }
                     }}
-                    className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 focus:outline-none focus:border-main-black focus:ring-1 focus:ring-main-black transition-all bg-white"
+                    className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 focus:outline-hidden focus:border-main-black focus:ring-1 focus:ring-main-black transition-all bg-white"
                 >
                     <option value="">+ Adicionar aluno sem equipe...</option>
                     {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
@@ -191,14 +191,14 @@ export const AdminTeamView = () => {
         <div className="w-full flex flex-col gap-6">
             
             {/* top toolbar: search and create button */}
-            <div className="flex flex-col md:flex-row gap-4 justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+            <div className="flex flex-col md:flex-row gap-4 justify-between items-center bg-white p-4 rounded-2xl shadow-xs border border-slate-200">
                 <Input
                     type="text"
                     placeholder="Pesquisar equipe ou aluno..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     startContent={<FiSearch className="text-slate-400 m-2" />}
-                    className="w-full md:max-w-md p-2 rounded-md outline-none"
+                    className="w-full md:max-w-md p-2 rounded-md outline-hidden"
                     classNames={{ inputWrapper: "bg-slate-50 shadow-none border-none" }}
                 />
                 
@@ -218,7 +218,7 @@ export const AdminTeamView = () => {
                                 placeholder="Nome da equipe (ex: Equipe Alpha)"
                                 value={newTeamName}
                                 onChange={(e) => setNewTeamName(e.target.value)}
-                                className="w-full p-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-main-black bg-slate-50"
+                                className="w-full p-4 rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-main-black bg-slate-50"
                                 autoFocus
                             />
                             <DialogFooter className="mt-4">

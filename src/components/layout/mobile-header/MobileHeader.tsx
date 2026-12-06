@@ -42,7 +42,7 @@ const MobileHeader = ({ selectedLessonId, onSelectLesson }: MobileHeaderProps) =
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-slate-200 z-40 flex items-center justify-between px-4 lg:hidden shadow-sm">
+    <header className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-slate-200 z-40 flex items-center justify-between px-4 lg:hidden shadow-xs">
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
         <SheetTrigger asChild>
           <button className="p-2 -ml-2 text-main-black hover:bg-slate-100 rounded-md transition-colors w-10 h-10 flex items-center justify-center">
@@ -65,7 +65,7 @@ const MobileHeader = ({ selectedLessonId, onSelectLesson }: MobileHeaderProps) =
 
       {/* é renderizado o avatar apenas para usuários autenticados, ou um espaço vazio para manter o layout centralizado */}
       {!isVisitor ? (
-        <Avatar className="h-8 w-8 border border-slate-200 shadow-sm shrink-0">
+        <Avatar className="h-8 w-8 border border-slate-200 shadow-xs shrink-0">
           <AvatarFallback className="bg-main-black text-white font-bold text-xs">
             {getInitials(userData?.name)}
           </AvatarFallback>

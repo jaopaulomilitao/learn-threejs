@@ -125,7 +125,7 @@ const SortableAccordionItem = ({
       className={clsx(
         "px-2.5 rounded-lg mb-2 transition-colors border-none w-full max-w-full overflow-hidden data-[state=open]:pb-2",
         isSelected
-          ? "bg-[#2A3649] shadow-sm"
+          ? "bg-[#2A3649] shadow-xs"
           : "bg-transparent hover:bg-white/5",
         lesson.visible === false && isEditable ? "opacity-60" : "opacity-100",
         isDragging && "shadow-lg bg-[#2A3649] opacity-90 scale-[1.02]",
@@ -169,7 +169,7 @@ const SortableAccordionItem = ({
           <div onClick={(e) => e.stopPropagation()} className="shrink-0">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-md transition-all outline-none">
+                <button className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-md transition-all outline-hidden">
                   <FiMoreVertical size={16} />
                 </button>
               </DropdownMenuTrigger>
@@ -403,7 +403,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Roadmap agora fica fora da validação, visível para todos (visitantes inclusos) */}
         <Link
           href="/roadmap"
-          className="flex items-center gap-3 w-full p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-main-black font-semibold transition-colors shadow-sm text-sm outline-none"
+          className="flex items-center gap-3 w-full p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-main-black font-semibold transition-colors shadow-xs text-sm outline-hidden"
         >
           <FiMap className="text-lg shrink-0" />
           <span>Roadmap</span>
@@ -413,7 +413,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {!isVisitor && (
           <Link 
             href="/team"
-            className="flex items-center gap-3 w-full p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-main-black font-semibold transition-colors shadow-sm text-sm outline-none"
+            className="flex items-center gap-3 w-full p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-main-black font-semibold transition-colors shadow-xs text-sm outline-hidden"
           >
             <FiShield className="text-lg shrink-0" />
             <span>{canEdit ? 'Gestão de Equipes' : 'Minha Equipe'}</span>
@@ -485,7 +485,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {canEdit && (
                 <button
                   onClick={handleAddLesson}
-                  className="mt-4 w-full bg-white text-main-black py-2.5 rounded-lg font-bold text-sm flex items-center justify-center gap-2 hover:bg-slate-100 transition-colors shadow-sm shrink-0"
+                  className="mt-4 w-full bg-white text-main-black py-2.5 rounded-lg font-bold text-sm flex items-center justify-center gap-2 hover:bg-slate-100 transition-colors shadow-xs shrink-0"
                 >
                   <LuFilePlus className="text-base" />
                   Adicionar prática
@@ -501,7 +501,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="mt-4 pt-3 shrink-0 border-t border-slate-100">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-3 w-full p-2 rounded-xl hover:bg-slate-50 transition-colors text-left outline-none">
+              <button className="flex items-center gap-3 w-full p-2 rounded-xl hover:bg-slate-50 transition-colors text-left outline-hidden">
                 <Avatar className="h-10 w-10 border border-slate-200 shrink-0">
                   <AvatarFallback className="bg-main-black text-white font-bold text-xs">
                     {getInitials(userData.name)}

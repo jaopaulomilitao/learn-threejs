@@ -136,26 +136,26 @@ export default function LessonViewerPage() {
         <div className="flex flex-col items-center w-full gap-3">
           {isEditable ? (
             <>
-              <div className="w-12 h-2 rounded-full shadow-sm" style={{ backgroundColor: bgColor }} />
+              <div className="w-12 h-2 rounded-full shadow-xs" style={{ backgroundColor: bgColor }} />
               <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} className="w-10 h-1 -mt-4 opacity-0 cursor-pointer" title="Mudar cor da tag" />
               <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full text-2xl md:text-4xl font-extrabold tracking-tight text-center bg-transparent border-none text-main-black focus:outline-none focus:ring-2 focus:ring-slate-200 rounded-md py-1"
+                  className="w-full text-2xl md:text-4xl font-extrabold tracking-tight text-center bg-transparent border-none text-main-black focus:outline-hidden focus:ring-2 focus:ring-slate-200 rounded-md py-1"
                   placeholder="Título da prática"
               />
               <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full max-w-2xl text-sm md:text-base leading-relaxed text-center bg-transparent border-none resize-none text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200 rounded-md py-1"
+                  className="w-full max-w-2xl text-sm md:text-base leading-relaxed text-center bg-transparent border-none resize-none text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-slate-200 rounded-md py-1"
                   placeholder="Descrição e revisão da prática"
                   rows={2}
               />
             </>
           ) : (
             <>
-              <div className="w-12 h-2 rounded-full shadow-sm" style={{ backgroundColor: lessonData.colorTag }} />
+              <div className="w-12 h-2 rounded-full shadow-xs" style={{ backgroundColor: lessonData.colorTag }} />
               <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight text-center text-main-black">
                 {lessonData.title}
               </h1>
@@ -168,7 +168,7 @@ export default function LessonViewerPage() {
 
         {/* banner image block (editable vs read-only) */}
         <div 
-          className={`relative w-full h-[200px] md:h-[350px] overflow-hidden rounded-xl shadow-sm border border-slate-200 ${isEditable ? 'cursor-pointer group' : ''}`}
+          className={`relative w-full h-[200px] md:h-[350px] overflow-hidden rounded-xl shadow-xs border border-slate-200 ${isEditable ? 'cursor-pointer group' : ''}`}
           onClick={() => isEditable && document.getElementById('image-upload')?.click()}
         >
           {isEditable && (
@@ -183,7 +183,7 @@ export default function LessonViewerPage() {
           />
           {isEditable && (
             <div className="absolute inset-0 flex items-center justify-center transition-opacity duration-300 bg-black/40 opacity-0 group-hover:opacity-100">
-                <span className="px-4 py-2 font-semibold text-white bg-black/50 rounded-lg backdrop-blur-sm">
+                <span className="px-4 py-2 font-semibold text-white bg-black/50 rounded-lg backdrop-blur-xs">
                     Clique para trocar a imagem
                 </span>
             </div>
@@ -191,7 +191,7 @@ export default function LessonViewerPage() {
         </div>
 
         {/* content body (editor vs viewer) */}
-        <div className="w-full p-4 md:p-10 mt-2 bg-white border shadow-sm rounded-xl border-slate-200">
+        <div className="w-full p-4 md:p-10 mt-2 bg-white border shadow-xs rounded-xl border-slate-200">
           {isEditable ? (
             <Editor content={editorContent} onChange={setEditorContent} />
           ) : (

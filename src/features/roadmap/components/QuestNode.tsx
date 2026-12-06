@@ -58,7 +58,7 @@ export const QuestNode = ({ data, selected }: NodeProps<QuestNodeType>) => {
             {/* title label below the node */}
             <div className={cn("absolute left-1/2 -translate-x-1/2 w-40 text-center pointer-events-none", labelOffset)}>
                 <span className={cn(
-                    "text-[11px] leading-tight font-bold px-2.5 py-1 rounded-md shadow-sm inline-block",
+                    "text-[11px] leading-tight font-bold px-2.5 py-1 rounded-md shadow-xs inline-block",
                     isActive && !isSideQuest && "bg-orange-500 text-white",
                     isActive && isSideQuest && "bg-indigo-500 text-white",
                     !isActive && !isLocked && "bg-white text-main-black border border-slate-200",

@@ -80,7 +80,7 @@ const Viewer: React.FC<ViewerProps> = ({ content }) => {
   }
 
   return (
-    <div className="w-full prose prose-slate max-w-none focus:outline-none">
+    <div className="w-full prose prose-slate max-w-none focus:outline-hidden">
       <EditorContent editor={editor} />
     </div>
   );

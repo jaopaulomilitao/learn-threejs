@@ -140,7 +140,7 @@ const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
           const imageUrl = await uploadImage(file);
           editor.chain().focus().insertContent({
             type: 'image',
-            attrs: { src: imageUrl, class: 'resizable-image rounded-lg shadow-sm my-4' },
+            attrs: { src: imageUrl, class: 'resizable-image rounded-lg shadow-xs my-4' },
           }).run();
         } catch (error) {
           console.error('Erro ao fazer upload da imagem:', error);
@@ -186,7 +186,7 @@ const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
   };
 
   return (
-    <div className='bg-white p-2 md:p-6 my-3 shadow-sm border border-slate-200 rounded-2xl flex flex-col gap-6'>
+    <div className='bg-white p-2 md:p-6 my-3 shadow-xs border border-slate-200 rounded-2xl flex flex-col gap-6'>
       <div className="flex flex-wrap gap-2 p-2 bg-slate-100 rounded-xl w-full sticky top-4 z-40 border border-slate-200">
         
         <ExtensionButton icon={FaBold} isActive={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} />
@@ -219,7 +219,7 @@ const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
         <ExtensionButton icon={FaAlignJustify} isActive={editor.isActive('align', { align: 'justify' })} onClick={() => editor.chain().focus().setTextAlign('justify').run()} />
       </div>
 
-      <div className="w-full min-h-[300px] prose prose-slate max-w-none focus:outline-none">
+      <div className="w-full min-h-[300px] prose prose-slate max-w-none focus:outline-hidden">
         <EditorContent editor={editor} />
       </div>
     </div>

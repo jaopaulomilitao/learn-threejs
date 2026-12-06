@@ -47,7 +47,7 @@ export const QuestSheet = () => {
                                 type="text"
                                 value={data.label}
                                 onChange={(e) => updateNode(selectedQuest.id, { label: e.target.value })}
-                                className="text-xl font-black text-main-black w-full border-b border-dashed border-slate-300 focus:outline-none focus:border-main-black bg-transparent"
+                                className="text-xl font-black text-main-black w-full border-b border-dashed border-slate-300 focus:outline-hidden focus:border-main-black bg-transparent"
                             />
                         ) : (
                             <SheetTitle className="text-2xl font-black text-main-black">
@@ -60,7 +60,7 @@ export const QuestSheet = () => {
                         <textarea 
                             value={data.description}
                             onChange={(e) => updateNode(selectedQuest.id, { description: e.target.value })}
-                            className="text-slate-500 text-sm leading-relaxed w-full border border-dashed border-slate-300 rounded p-2 focus:outline-none focus:border-main-black min-h-[100px] resize-y"
+                            className="text-slate-500 text-sm leading-relaxed w-full border border-dashed border-slate-300 rounded p-2 focus:outline-hidden focus:border-main-black min-h-[100px] resize-y"
                             placeholder="Descrição da quest..."
                         />
                     ) : (
