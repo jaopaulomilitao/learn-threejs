@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -70,16 +70,19 @@ export default function LessonViewerPage() {
     if (lessonId) setSelectedLessonId(lessonId);
   }, [lessonId, setSelectedLessonId]);
 
-  // populates editor state when lesson data loads
+  // populates editor state once per lesson; later cache updates (after a save or a refetch)
+  // must not overwrite what the admin is typing
+  const populatedLessonId = useRef<string | null>(null);
   useEffect(() => {
-    if (lessonData && isEditable) {
+    if (lessonData && isEditable && populatedLessonId.current !== lessonId) {
+        populatedLessonId.current = lessonId;
         setTitle(lessonData.title);
         setDescription(lessonData.description);
         setEditorContent(lessonData.content || "");
         setBgColor(lessonData.colorTag);
         setImageSrc(lessonData.bannerImage || FALLBACK_BANNER);
     }
-  }, [lessonData, isEditable]);
+  }, [lessonData, isEditable, lessonId]);
 
   // handles image selection for preview
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {

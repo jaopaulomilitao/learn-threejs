@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, HTMLAttributes, useMemo } from "react";
+import { toast } from "sonner";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -15,12 +16,13 @@ import {
   Users,
 } from "lucide-react";
 import {
-  fetchLessons,
-  addLesson,
-  deleteLesson,
-  updateLesson,
-  updateLessonsBatch,
-} from "@/features/lessons/api/firestore";
+  useAddLesson,
+  useDeleteLesson,
+  useLessonsQuery,
+  useReorderLessons,
+  useSetLessonVisibility,
+  type LessonSummary,
+} from "@/features/lessons/api/queries";
 import { useLessonStore } from "@/features/lessons/store/useLessonStore";
 import { lessonTopics } from "@/features/lessons/utils/topics";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
@@ -69,16 +71,6 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
-interface Lesson {
-  id: string;
-  title: string;
-  colorTag: string;
-  orderIndex?: number;
-  content?: string;
-  topics?: string[];
-  visible?: boolean;
-}
-
 interface SidebarProps extends HTMLAttributes<HTMLDivElement> {
   onSelectLesson: (lessonId: string) => void;
   selectedLessonId: string | null;
@@ -87,11 +79,11 @@ interface SidebarProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 interface SortableLessonRowProps {
-  lesson: Lesson;
+  lesson: LessonSummary;
   position: number;
   isSelected: boolean;
   isEditable: boolean;
-  onDelete: (lesson: Lesson) => void;
+  onDelete: (lesson: LessonSummary) => void;
   onToggleVisibility: (id: string, currentVisibility?: boolean) => void;
 }
 
@@ -131,10 +123,7 @@ const SortableLessonRow = ({
   const setActiveTopic = useLessonStore((state) => state.setActiveTopic);
   const isHidden = lesson.visible === false;
 
-  const extractedTopics = useMemo(
-    () => lessonTopics({ topics: lesson.topics, content: lesson.content }),
-    [lesson.content, lesson.topics],
-  );
+  const extractedTopics = useMemo(() => lessonTopics({ topics: lesson.topics }), [lesson.topics]);
 
   return (
     <AccordionItem
@@ -252,9 +241,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isEditable = false,
   isMobile = false,
 }) => {
-  const [lessons, setLessons] = useState<Lesson[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [pendingDelete, setPendingDelete] = useState<Lesson | null>(null);
+  // the lesson list comes from the shared query cache, so a save anywhere shows up here at once
+  const { data: lessons = [], isLoading: loading } = useLessonsQuery();
+  const addLesson = useAddLesson();
+  const deleteLesson = useDeleteLesson();
+  const setLessonVisibility = useSetLessonVisibility();
+  const reorderLessons = useReorderLessons();
+  const [pendingDelete, setPendingDelete] = useState<LessonSummary | null>(null);
 
   const pathname = usePathname();
   const { user, userData, logout } = useAuthStore();
@@ -277,95 +270,50 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }),
   );
 
-  useEffect(() => {
-    const loadLessons = async () => {
-      setLoading(true);
-      const lessonsData = await fetchLessons();
-      setLessons(lessonsData as Lesson[]);
-      setLoading(false);
-    };
-    loadLessons();
-  }, []);
-
-  const handleAddLesson = async () => {
-    const newLesson = {
-      title: "Nova Lição",
-      description: "Descrição da nova lição",
-      content: "<h2>Introdução</h2><p>Conteúdo inicial...</p>",
-      colorTag: "#f43f5e",
-      bannerImage: "",
-      visible: true,
-    };
-    await addLesson(newLesson, null);
-    const lessonsData = await fetchLessons();
-    setLessons(lessonsData as Lesson[]);
+  const handleAddLesson = () => {
+    addLesson.mutate(
+      {
+        title: "Nova Lição",
+        description: "Descrição da nova lição",
+        content: "<h2>Introdução</h2><p>Conteúdo inicial...</p>",
+        colorTag: "#f43f5e",
+        bannerImage: "",
+        visible: true,
+      },
+      { onError: () => toast.error("Não foi possível criar a prática. Tente de novo.") },
+    );
   };
 
   // deletes the lesson chosen in the confirmation dialog
-  const confirmDelete = async () => {
+  const confirmDelete = () => {
     if (!pendingDelete) return;
     const { id } = pendingDelete;
     setPendingDelete(null);
 
-    setLessons((prev) => prev.filter((lesson) => lesson.id !== id));
-    try {
-      await deleteLesson(id);
-      if (selectedLessonId === id) onSelectLesson("");
-    } catch (error) {
-      console.error("failed to delete lesson:", error);
-      const lessonsData = await fetchLessons();
-      setLessons(lessonsData as Lesson[]);
-    }
+    deleteLesson.mutate(id, {
+      onSuccess: () => {
+        if (selectedLessonId === id) onSelectLesson("");
+      },
+      onError: () => toast.error("Não foi possível excluir a prática. Tente de novo."),
+    });
   };
 
-  const handleToggleVisibility = async (
-    id: string,
-    currentVisibility?: boolean,
-  ) => {
-    const newVisibility = currentVisibility === false ? true : false;
-
-    setLessons((prev) =>
-      prev.map((l) => (l.id === id ? { ...l, visible: newVisibility } : l)),
+  const handleToggleVisibility = (id: string, currentVisibility?: boolean) => {
+    setLessonVisibility.mutate(
+      { id, visible: currentVisibility === false },
+      { onError: () => toast.error("Não foi possível mudar a visibilidade. Tente de novo.") },
     );
-
-    try {
-      await updateLesson(id, { visible: newVisibility });
-    } catch (error) {
-      console.error("failed to toggle visibility:", error);
-      setLessons((prev) =>
-        prev.map((l) =>
-          l.id === id ? { ...l, visible: currentVisibility } : l,
-        ),
-      );
-    }
   };
 
-  const handleDragEnd = async (event: DragEndEvent) => {
+  const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
+    if (!over || active.id === over.id) return;
 
-    if (over && active.id !== over.id) {
-      setLessons((items) => {
-        const oldIndex = items.findIndex((item) => item.id === active.id);
-        const newIndex = items.findIndex((item) => item.id === over.id);
-
-        const newArray = arrayMove(items, oldIndex, newIndex);
-        const updatedArray = newArray.map((lesson, index) => ({
-          ...lesson,
-          orderIndex: index,
-        }));
-
-        const payload = updatedArray.map((l) => ({
-          id: l.id,
-          orderIndex: l.orderIndex as number,
-        }));
-
-        updateLessonsBatch(payload).catch((err) =>
-          console.error("failed to batch update:", err),
-        );
-
-        return updatedArray;
-      });
-    }
+    const oldIndex = lessons.findIndex((item) => item.id === active.id);
+    const newIndex = lessons.findIndex((item) => item.id === over.id);
+    reorderLessons.mutate(arrayMove(lessons, oldIndex, newIndex), {
+      onError: () => toast.error("Não foi possível salvar a nova ordem. Tente de novo."),
+    });
   };
 
   const displayedLessons = canEdit
@@ -480,6 +428,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             variant="secondary"
             size="sm"
             onClick={handleAddLesson}
+            disabled={addLesson.isPending}
             className="mt-3 w-full"
           >
             <FilePlus />
