@@ -72,10 +72,10 @@ export const CodeBlockComponent = ({ node, updateAttributes, editor }: NodeViewP
         </button>
       </div>
 
-      <pre className="m-0! overflow-x-auto bg-transparent! px-5 py-4 font-mono text-sm leading-[1.8] custom-scrollbar">
-        {/* the hljs class maps the lowlight tokens to code-theme.css. whitespace-pre! beats the inline
-            pre-wrap that NodeViewContent sets, so long lines scroll inside the block instead of wrapping */}
-        <NodeViewContent<'code'> as="code" className={`hljs language-${language} whitespace-pre!`} />
+      <pre className="m-0! bg-transparent! px-5 py-4 font-mono text-sm leading-[1.8]">
+        {/* the hljs class maps the lowlight tokens to code-theme.css. long lines wrap at the block width:
+            pre-wrap keeps the indentation, and wrap-anywhere also breaks long tokens such as urls */}
+        <NodeViewContent<'code'> as="code" className={`hljs language-${language} whitespace-pre-wrap! wrap-anywhere`} />
       </pre>
     </NodeViewWrapper>
   );
