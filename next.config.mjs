@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // the project keeps its agent instructions in CLAUDE.md; next dev would otherwise write AGENTS.md
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   images: {
     remotePatterns: [
       {
