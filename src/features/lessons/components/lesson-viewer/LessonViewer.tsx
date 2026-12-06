@@ -3,51 +3,57 @@
 import { useEffect, useRef } from 'react';
 import { useLesson } from '@/features/lessons/hooks/useLesson';
 import { useLessonStore } from '@/features/lessons/store/useLessonStore';
-// é importado o componente viewer para renderização segura e rica do tiptap
+import { Skeleton } from '@/components/ui/skeleton';
 import Viewer from '@/components/layout/editor/Viewer';
 
 type LessonViewProps = {
     lessonId: string;
 };
 
+// placeholder with the shape of a lesson: a title and three paragraphs
+const LessonContentSkeleton = () => (
+    <div className="flex flex-col gap-6" aria-hidden="true">
+        <Skeleton className="h-9 w-2/3" />
+        {[0, 1, 2].map((paragraph) => (
+            <div key={paragraph} className="flex flex-col gap-2.5">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-4/5" />
+            </div>
+        ))}
+    </div>
+);
+
 const LessonView = ({ lessonId }: LessonViewProps) => {
     const { content, loading } = useLesson(lessonId);
-    
-    // is created a reference to the wrapper div to scope the dom search
+
+    // scopes the heading search to this viewer
     const viewerRef = useRef<HTMLDivElement>(null);
-    
-    // is connected to the global store to read the clicked topic
+
+    // topic picked in the sidebar or in the "nesta lição" rail
     const activeTopic = useLessonStore((state) => state.activeTopic);
 
-    // listens for active topic changes and triggers smooth scrolling
+    // scrolls to the heading of the picked topic
     useEffect(() => {
-        // is waited until loading finishes and an active topic exists
         if (loading || !activeTopic || !viewerRef.current) return;
 
-        // are extracted all headings strictly inside this specific viewer
         const headings = viewerRef.current.querySelectorAll("h1, h2, h3");
-
-        // is found the exact heading that matches the clicked text from the sidebar
         const targetElement = Array.from(headings).find(
             (h) => h.textContent?.trim() === activeTopic
         );
 
         if (targetElement) {
-            // is smoothly scrolled the window to position the heading at the top
             targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
         }
     }, [activeTopic, loading, content]);
 
     if (loading) {
-        return <p>Carregando...</p>;
+        return <LessonContentSkeleton />;
     }
 
     return (
-        <div 
-            ref={viewerRef}
-            className="w-full max-w-none"
-        >
-            {/* is rendered the tiptap content securely with interactive code blocks */}
+        // the key restarts the blur-to-focus entrance whenever the lesson changes
+        <div key={lessonId} ref={viewerRef} className="w-full animate-focus-in">
             <Viewer content={content || ''} />
         </div>
     );
