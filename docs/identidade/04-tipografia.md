@@ -57,12 +57,11 @@ O Next 16 já conhece a Funnel Display, então dá para trocar por `import { Fun
 
 ## Conteúdo das lições (TipTap)
 
-O `Viewer.tsx` usa `prose prose-slate`, mas o plugin `@tailwindcss/typography` **não está instalado**, então essas classes não fazem nada hoje. Duas opções:
+**Decisão do PR 3:** o conteúdo é estilizado pelas próprias extensões do TipTap, sem `@tailwindcss/typography`. A configuração fica em `src/lib/tiptap/extensions/lesson-extensions.ts`, compartilhada pelo `Editor` e pelo `Viewer`, então o que o professor edita é o que o aluno lê. Os títulos usam uma extensão `Heading` com classes por nível; o resto vai pelas opções do `StarterKit`. As classes `prose` saíram (o plugin nunca foi instalado).
 
-1. **Recomendado:** instalar `@tailwindcss/typography` (no Tailwind 4: `@plugin "@tailwindcss/typography";` no `globals.css`) e criar uma variante `prose-eixos` com `@utility` usando os tokens acima.
-2. Ou estilizar diretamente pelas extensões do TipTap (`HTMLAttributes: { class: ... }`), como o projeto já faz para listas e blockquote.
+Se um dia o plugin for adotado, ele entra com `@plugin "@tailwindcss/typography";` no `globals.css` e uma variante `prose-eixos` com os tokens acima.
 
-Mapa sugerido para as extensões:
+Classes por nó:
 
 | Nó | Classes |
 |---|---|
