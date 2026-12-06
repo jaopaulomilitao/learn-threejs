@@ -1,0 +1,4 @@
+allowBuilds:
+  '@firebase/util': false
+  protobufjs: false
+  react-lottie: false
