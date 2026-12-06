@@ -10,7 +10,7 @@ import {
 } from "@/features/lessons/api/firestore";
 import ButtonMenuAside from "../../../../components/ui/button-menu-aside/ButtonMenuAside";
 import { FiBookOpen, FiBook } from "react-icons/fi";
-import { Button } from "@nextui-org/react";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LuFilePlus } from "react-icons/lu";
 
@@ -282,7 +282,6 @@ const LessonList: React.FC<LessonListProps> = ({
                 <div className="flex flex-col gap-2 shrink-0 mt-auto pt-2 bg-white">
                     <Button
                         onClick={handleAddLesson}
-                        color="success"
                         className="w-full flex items-center justify-center gap-2 bg-main-black text-main-white rounded-lg p-4 hover:bg-[#1D2735] transition-all duration-300 ease-in-out"
                         size="lg"
                     >

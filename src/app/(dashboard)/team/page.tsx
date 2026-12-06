@@ -17,11 +17,12 @@ export default function TeamPage() {
 
     if (isLoading || !userData) {
         return (
-            <div className="container px-4 py-8 mx-auto lg:px-12 lg:py-10 max-w-6xl">
-                <Skeleton className="w-48 h-10 mb-8 rounded-lg" />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <Skeleton className="w-full h-64 rounded-2xl" />
-                    <Skeleton className="w-full h-64 rounded-2xl" />
+            <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 md:px-8 lg:py-12">
+                <Skeleton className="h-10 w-56" />
+                <Skeleton className="h-32 w-full rounded-xl" />
+                <div className="flex flex-col gap-3">
+                    <Skeleton className="h-14 w-full" />
+                    <Skeleton className="h-14 w-full" />
                 </div>
             </div>
         );
@@ -30,17 +31,16 @@ export default function TeamPage() {
     const isAdmin = userData.role === 'admin';
 
     return (
-        <div className="container flex flex-col items-center w-full max-w-6xl gap-6 px-4 py-8 mx-auto lg:px-12 lg:py-10">
-            <div className="w-full text-left mb-2">
-                <h1 className="text-3xl font-black text-main-black tracking-tight">
-                    {isAdmin ? 'Gestão de Equipes' : 'Minha Equipe'}
-                </h1>
-                <p className="text-slate-500 mt-2 text-sm">
-                    {isAdmin 
-                        ? 'Crie guildas, gerencie os alunos e distribua pontos de experiência (Pixels).' 
-                        : 'Acompanhe seus aliados e a pontuação global do seu clã.'}
-                </p>
-            </div>
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 md:px-8 lg:py-12">
+            {/* students get the team name as the page title, inside their view */}
+            {isAdmin && (
+                <header className="flex flex-col gap-2">
+                    <h1 className="text-4xl leading-[1.05]">Gestão de equipes</h1>
+                    <p className="text-[15px] leading-relaxed text-muted-foreground">
+                        Crie equipes, organize os alunos e distribua pixels.
+                    </p>
+                </header>
+            )}
 
             {isAdmin ? <AdminTeamView /> : <StudentTeamView />}
         </div>
