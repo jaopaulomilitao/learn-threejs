@@ -502,6 +502,54 @@
     box-shadow: inset 0 0 0 1px var(--input);
   }
 
+  /* react flow (roadmap): its variables point at the tokens, so the map follows light and dark.
+     this layer sits above @layer xyflow, so these win over the library defaults */
+  .react-flow {
+    --xy-background-color: transparent;
+    --xy-edge-stroke: var(--input);
+    --xy-edge-stroke-selected: var(--axis-z);
+    --xy-connectionline-stroke: var(--axis-z);
+    --xy-handle-background-color: var(--input);
+    --xy-controls-box-shadow: none;
+    --xy-controls-button-background-color: transparent;
+    --xy-controls-button-background-color-hover: var(--accent);
+    --xy-controls-button-color: var(--muted-foreground);
+    --xy-controls-button-color-hover: var(--foreground);
+    --xy-controls-button-border-color: var(--border);
+    --xy-minimap-background-color: transparent;
+    --xy-minimap-mask-background-color: color-mix(in oklab, var(--background) 65%, transparent);
+    --xy-minimap-node-background-color: var(--input);
+    --xy-attribution-background-color: transparent;
+  }
+
+  /* 32px buttons; the corners follow the surface-card plate */
+  .react-flow__controls-button {
+    width: 2rem;
+    height: 2rem;
+    padding: 0.5rem;
+  }
+
+  .react-flow__controls-button:first-child {
+    border-top-left-radius: var(--radius-xl);
+    border-top-right-radius: var(--radius-xl);
+  }
+
+  .react-flow__controls-button:last-child {
+    border-bottom-left-radius: var(--radius-xl);
+    border-bottom-right-radius: var(--radius-xl);
+  }
+
+  /* xyflow removes the outline of custom nodes; keyboard users still need to see the focused quest */
+  .react-flow__node-quest:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 6px;
+    border-radius: var(--radius-xl);
+  }
+
+  .react-flow__attribution a {
+    color: var(--muted-foreground);
+  }
+
   /* custom scrollbar kept from the current project */
   .custom-scrollbar {
     overflow-y: auto;

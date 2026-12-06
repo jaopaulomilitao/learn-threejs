@@ -1,17 +1,16 @@
 "use client";
 
-import { NodeProps } from '@xyflow/react';
-// Importamos o DividerNodeType específico
-import { DividerNodeType } from '../api/firestore';
+import type { NodeProps } from "@xyflow/react";
+import type { DividerNodeType } from "../api/firestore";
 
-// Passamos a tipagem correta
+// module divider: a dashed line with a quiet lowercase label
 export const DividerNode = ({ data }: NodeProps<DividerNodeType>) => {
     return (
-        <div className="flex items-center justify-center w-[800px] h-10 pointer-events-none opacity-60">
-            <div className="absolute w-full border-t-2 border-dashed border-slate-300"></div>
-            <div className="relative bg-slate-50 px-4 text-slate-400 font-bold tracking-widest uppercase text-sm z-10">
-                {data.label as string}
-            </div>
+        <div className="pointer-events-none flex h-10 w-[800px] items-center justify-center">
+            <div aria-hidden="true" className="absolute w-full border-t border-dashed border-border" />
+            <span className="relative bg-background px-3 font-mono text-xs lowercase text-muted-foreground">
+                {data.label}
+            </span>
         </div>
     );
 };

@@ -1,19 +1,44 @@
 "use client";
 
+import { ArrowRight, Check, Compass, ExternalLink, Lock, Star, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { useRoadmapStore } from "../store/useRoadmapStore";
 import { useLessonStore } from "@/features/lessons/store/useLessonStore";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
-import { useRouter } from "next/navigation";
-import { FiPlayCircle, FiCheckCircle, FiLock, FiExternalLink, FiTrash2 } from "react-icons/fi";
 import { QuestStatus, QuestType } from "../api/firestore";
+import { questStatusLabel, questTypeLabel } from "../utils/quest-labels";
+
+const FIELD_CLASS =
+    "surface-field w-full rounded-lg px-3 text-sm text-foreground outline-hidden placeholder:text-muted-foreground";
+
+// small version of the map node, so the sheet shows the same status the student clicked
+const StatusSphere = ({ status, isSideQuest }: { status: QuestStatus; isSideQuest: boolean }) => (
+    <span
+        aria-hidden="true"
+        className={cn(
+            "flex size-8 shrink-0 items-center justify-center [&_svg]:size-4",
+            status === "completed" && "sphere text-[color-mix(in_oklab,var(--axis-y),black_85%)] [--sphere:var(--axis-y)]",
+            status === "active" && "sphere text-white [--sphere:var(--axis-z)]",
+            status === "locked" && "socket text-muted-foreground",
+        )}
+    >
+        {status === "completed" && <Check strokeWidth={3} />}
+        {status === "active" && (isSideQuest ? <Compass strokeWidth={2.5} /> : <Star fill="currentColor" strokeWidth={0} />)}
+        {status === "locked" && <Lock />}
+    </span>
+);
 
 export const QuestSheet = () => {
     const router = useRouter();
     const { isSheetOpen, closeQuestSheet, selectedQuest, updateNode, deleteNode } = useRoadmapStore();
     const setSelectedLessonId = useLessonStore((state) => state.setSelectedLessonId);
-    
+
     const { userData } = useAuthStore();
     const isAdmin = userData?.role === 'admin';
 
@@ -22,6 +47,7 @@ export const QuestSheet = () => {
     const data = selectedQuest.data;
     const isLocked = data.status === 'locked';
     const isExternal = !!data.externalLink;
+    const isSideQuest = data.questType === 'side';
 
     const handleStartQuest = () => {
         if (isExternal && data.externalLink) {
@@ -35,113 +61,142 @@ export const QuestSheet = () => {
 
     return (
         <Sheet open={isSheetOpen} onOpenChange={(open) => !open && closeQuestSheet()}>
-            <SheetContent className="w-[400px] sm:w-[540px] bg-white border-l border-slate-200 overflow-y-auto p-4">
-                <SheetHeader className="mb-6">
-                    <div className="flex items-center gap-3 mb-2">
-                        {data.status === 'completed' && <FiCheckCircle className="text-main-green text-2xl shrink-0" />}
-                        {data.status === 'active' && <FiPlayCircle className="text-orange-500 text-2xl shrink-0" />}
-                        {data.status === 'locked' && <FiLock className="text-slate-400 text-2xl shrink-0" />}
-                        
-                        {isAdmin ? (
-                            <input 
-                                type="text"
-                                value={data.label}
-                                onChange={(e) => updateNode(selectedQuest.id, { label: e.target.value })}
-                                className="text-xl font-black text-main-black w-full border-b border-dashed border-slate-300 focus:outline-hidden focus:border-main-black bg-transparent"
-                            />
-                        ) : (
-                            <SheetTitle className="text-2xl font-black text-main-black">
-                                {data.label}
-                            </SheetTitle>
-                        )}
-                    </div>
-
+            <SheetContent
+                className="gap-0 overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-md"
+                // the sheet opens from the map, not from a trigger: focus goes back to the quest node
+                onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(selectedQuest.id)}"]`)?.focus();
+                }}
+            >
+                <SheetHeader className="gap-3 p-6 pr-14">
+                    <p className="flex items-center gap-2.5 font-mono text-xs text-muted-foreground">
+                        <StatusSphere status={data.status} isSideQuest={isSideQuest} />
+                        {questTypeLabel[data.questType]} · {questStatusLabel[data.status]}
+                    </p>
+                    <SheetTitle className="font-display text-2xl font-semibold leading-tight tracking-tight">
+                        {data.label}
+                    </SheetTitle>
+                    {/* admins edit the description below, so the header only shows it to readers */}
                     {isAdmin ? (
-                        <textarea 
-                            value={data.description}
-                            onChange={(e) => updateNode(selectedQuest.id, { description: e.target.value })}
-                            className="text-slate-500 text-sm leading-relaxed w-full border border-dashed border-slate-300 rounded p-2 focus:outline-hidden focus:border-main-black min-h-[100px] resize-y"
-                            placeholder="Descrição da quest..."
-                        />
+                        <SheetDescription className="sr-only">Edite a quest e salve o mapa para publicar.</SheetDescription>
                     ) : (
-                        <SheetDescription className="text-slate-500 text-base leading-relaxed">
-                            {data.description || "Nenhuma descrição fornecida."}
+                        <SheetDescription className="text-base leading-relaxed">
+                            {data.description || "Esta quest ainda não tem descrição."}
                         </SheetDescription>
                     )}
                 </SheetHeader>
 
                 {isAdmin ? (
-                    // ADMIN CONTROLS
-                    <div className="flex flex-col gap-4 mt-6 bg-slate-50 p-4 rounded-xl border border-slate-100">
-                        <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Controles de Edição</h4>
-                        
-                        <div className="flex gap-2">
-                            <select 
-                                value={data.status} 
-                                onChange={(e) => updateNode(selectedQuest.id, { status: e.target.value as QuestStatus })}
-                                className="flex-1 p-2 rounded border border-slate-200 text-sm font-medium"
-                            >
-                                <option value="locked">Bloqueado (Locked)</option>
-                                <option value="active">Ativo (Active)</option>
-                                <option value="completed">Concluído (Completed)</option>
-                            </select>
-
-                            <select 
-                                value={data.questType} 
-                                onChange={(e) => updateNode(selectedQuest.id, { questType: e.target.value as QuestType })}
-                                className="flex-1 p-2 rounded border border-slate-200 text-sm font-medium"
-                            >
-                                <option value="main">Main Quest</option>
-                                <option value="side">Side Quest</option>
-                            </select>
+                    <section aria-labelledby="quest-edit-title" className="surface-card mx-6 mb-6 flex flex-col gap-5 rounded-xl p-5">
+                        <div className="flex flex-col gap-1">
+                            <h3 id="quest-edit-title" className="text-sm font-semibold text-foreground">Edição</h3>
+                            <p className="text-[13px] leading-relaxed text-muted-foreground">
+                                As mudanças aparecem no mapa na hora e são publicadas em &ldquo;Salvar mapa&rdquo;.
+                            </p>
                         </div>
 
-                        <div className="flex flex-col gap-1">
-                            <label className="text-xs font-bold text-slate-600">ID da Lição (Interno)</label>
-                            <input 
-                                type="text" 
-                                value={data.lessonId || ''} 
+                        <div className="flex flex-col gap-2">
+                            <Label htmlFor="quest-label">Título</Label>
+                            <Input
+                                id="quest-label"
+                                value={data.label}
+                                onChange={(e) => updateNode(selectedQuest.id, { label: e.target.value })}
+                            />
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                            <Label htmlFor="quest-description">Descrição</Label>
+                            <textarea
+                                id="quest-description"
+                                value={data.description}
+                                onChange={(e) => updateNode(selectedQuest.id, { description: e.target.value })}
+                                placeholder="Ex.: Monte cena, câmera e renderizador."
+                                rows={3}
+                                className={cn(FIELD_CLASS, "resize-y py-2.5 leading-relaxed")}
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="quest-status">Status</Label>
+                                <select
+                                    id="quest-status"
+                                    value={data.status}
+                                    onChange={(e) => updateNode(selectedQuest.id, { status: e.target.value as QuestStatus })}
+                                    className={cn(FIELD_CLASS, "h-11")}
+                                >
+                                    <option value="locked">Bloqueada</option>
+                                    <option value="active">Em andamento</option>
+                                    <option value="completed">Concluída</option>
+                                </select>
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="quest-type">Tipo</Label>
+                                <select
+                                    id="quest-type"
+                                    value={data.questType}
+                                    onChange={(e) => updateNode(selectedQuest.id, { questType: e.target.value as QuestType })}
+                                    className={cn(FIELD_CLASS, "h-11")}
+                                >
+                                    <option value="main">Principal</option>
+                                    <option value="side">Side quest</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                            <Label htmlFor="quest-lesson">ID da lição</Label>
+                            <Input
+                                id="quest-lesson"
+                                value={data.lessonId || ''}
                                 // sets external link to empty string instead of undefined
                                 onChange={(e) => updateNode(selectedQuest.id, { lessonId: e.target.value, externalLink: "" })}
-                                className="p-2 rounded border border-slate-200 text-sm" 
-                                placeholder="Ex: L1" 
+                                placeholder="Ex.: licao-01-cena"
+                                className="font-mono"
                             />
                         </div>
 
-                        <div className="flex flex-col gap-1">
-                            <label className="text-xs font-bold text-slate-600">Link Externo (Youtube, etc)</label>
-                            <input 
-                                type="text" 
-                                value={data.externalLink || ''} 
+                        <div className="flex flex-col gap-2">
+                            <Label htmlFor="quest-link">Link externo</Label>
+                            <Input
+                                id="quest-link"
+                                type="url"
+                                value={data.externalLink || ''}
                                 // sets lesson id to empty string instead of undefined
                                 onChange={(e) => updateNode(selectedQuest.id, { externalLink: e.target.value, lessonId: "" })}
-                                className="p-2 rounded border border-slate-200 text-sm" 
-                                placeholder="https://..." 
+                                placeholder="https://…"
                             />
+                            <p className="text-[13px] text-muted-foreground">Use a lição ou o link: preencher um apaga o outro.</p>
                         </div>
 
-                        <Button 
-                            onClick={() => deleteNode(selectedQuest.id)} 
+                        <Button
                             variant="destructive"
-                            className="mt-4 w-full flex items-center justify-center gap-2"
+                            onClick={() => deleteNode(selectedQuest.id)}
+                            className="self-start"
                         >
-                            <FiTrash2 /> Apagar Quest
+                            <Trash2 /> Excluir quest
                         </Button>
-                    </div>
+                    </section>
                 ) : (
-                    // STUDENT CONTROLS
-                    <div className="mt-8 flex flex-col gap-4">
-                        <Button 
-                            onClick={handleStartQuest} 
-                            disabled={isLocked}
-                            className="w-full py-6 text-lg font-bold bg-main-black text-white hover:bg-main-black/80 disabled:bg-slate-200 flex items-center justify-center gap-2"
-                        >
-                            {isLocked 
-                                ? "Conteúdo Bloqueado" 
-                                : isExternal 
-                                    ? <><FiExternalLink /> Acessar conteúdo externo</> 
-                                    : "Acessar conteúdo"}
-                        </Button>
+                    <div className="flex flex-col gap-3 px-6 pb-6">
+                        {isLocked ? (
+                            <Button variant="secondary" size="lg" disabled className="w-full">
+                                <Lock /> Quest bloqueada
+                            </Button>
+                        ) : (
+                            <Button variant="practice" size="lg" onClick={handleStartQuest} className="w-full">
+                                Começar quest
+                                {isExternal ? <ExternalLink /> : <ArrowRight />}
+                                {isExternal && <span className="sr-only">(abre em nova aba)</span>}
+                            </Button>
+                        )}
+                        {isLocked && (
+                            <p className="text-center text-[13px] text-muted-foreground">
+                                Conclua as quests anteriores para liberar esta.
+                            </p>
+                        )}
                     </div>
                 )}
             </SheetContent>
