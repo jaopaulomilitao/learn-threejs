@@ -15,7 +15,8 @@ function Input({ className, type, startContent, endContent, ...props }: InputPro
     <div
       data-slot="input-wrapper"
       className={cn(
-        "surface-field flex h-11 w-full items-center gap-2 rounded-lg px-3 text-sm",
+        // min-w-0 lets the field shrink when it shares a row with a button
+        "surface-field flex h-11 w-full min-w-0 items-center gap-2 rounded-lg px-3 text-sm",
         "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
         "has-[[aria-invalid=true]]:border-destructive",
         className,
