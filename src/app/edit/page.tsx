@@ -10,7 +10,7 @@ import Image from 'next/image';
 // imports the new sidebar instead of the old lesson list
 import Sidebar from '@/components/layout/sidebar/Sidebar';
 import { uploadImage } from '@/features/lessons/api/storage';
-import Skeleton from "@/components/ui/skeleton/Skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import dynamic from 'next/dynamic';
 
 // dynamically imports lottie to completely disable server-side rendering for this component
