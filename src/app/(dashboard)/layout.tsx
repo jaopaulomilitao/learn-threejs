@@ -1,13 +1,12 @@
 "use client";
 
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Sidebar from "@/components/layout/sidebar/Sidebar";
 import MobileHeader from "@/components/layout/mobile-header/MobileHeader";
 import { useLessonStore } from "@/features/lessons/store/useLessonStore";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter();
-    const pathname = usePathname();
     const selectedLessonId = useLessonStore((state) => state.selectedLessonId);
     const setSelectedLessonId = useLessonStore((state) => state.setSelectedLessonId);
 
@@ -18,7 +17,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     };
 
     return (
-        <div className="flex w-full min-h-screen bg-main-white">
+        <div className="flex w-full min-h-screen bg-background">
             <MobileHeader 
                 selectedLessonId={selectedLessonId} 
                 onSelectLesson={handleLessonSelect} 
@@ -28,7 +27,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 onSelectLesson={handleLessonSelect}
                 isEditable={false} 
             />
-            <main className="flex-1 w-full min-h-screen pt-16 lg:pt-0 lg:pl-[280px] transition-all duration-300">
+            <main className="flex-1 w-full min-h-screen pt-16 lg:pt-0 lg:pl-[280px]">
                 {children}
             </main>
         </div>
