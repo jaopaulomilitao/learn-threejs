@@ -21,7 +21,7 @@ pnpm lint            # eslint (flat config em eslint.config.mjs)
 pnpm exec tsc --noEmit   # use este para checar tipos de verdade
 ```
 
-Não há testes automatizados. Verifique mudanças de interface rodando o `dev` e abrindo as rotas: `/`, `/login`, `/learn`, `/learn/[id]`, `/roadmap`, `/team`.
+Não há testes automatizados. O CI (`.github/workflows/ci.yml`) roda instalação, `tsc`, lint e build em todo PR para o `main`, e o merge só é liberado com ele verde. Verifique mudanças de interface rodando o `dev` e abrindo as rotas: `/`, `/login`, `/learn`, `/learn/[id]`, `/roadmap`, `/team`.
 
 ## Estrutura
 

@@ -5,7 +5,7 @@ Copie esta lista na descrição de cada PR e marque o que se aplica.
 ## Build
 
 - [ ] `pnpm build` passa e `pnpm exec tsc --noEmit` não tem erros novos.
-- [ ] `pnpm lint` não tem erros novos.
+- [ ] `pnpm lint` não tem erros (o CI falha com qualquer erro; avisos são tolerados).
 - [ ] Os mesmos fluxos funcionam como visitante, aluno e admin (login, abrir lição, roadmap, equipe).
 
 ## Identidade
