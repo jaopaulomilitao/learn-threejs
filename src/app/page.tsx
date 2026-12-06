@@ -19,7 +19,6 @@ import { ArrowRight } from "lucide-react";
 import {
   EffectComposer,
   Bloom,
-  DepthOfField,
   Vignette,
   SMAA,
 } from "@react-three/postprocessing";
@@ -42,6 +41,32 @@ function usePrefersReducedMotion() {
     () => false,
   );
 }
+
+// watches the class next-themes puts on <html>, so the scene follows the applied theme
+const subscribeToThemeClass = (onChange: () => void) => {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+};
+
+// the page background token, so the scene background matches the interface in both themes
+function useThemeBackground() {
+  const background = useSyncExternalStore(
+    subscribeToThemeClass,
+    () => getComputedStyle(document.documentElement).getPropertyValue("--background").trim(),
+    () => "",
+  );
+  const isPaper = useSyncExternalStore(
+    subscribeToThemeClass,
+    () => !document.documentElement.classList.contains("dark"),
+    () => false,
+  );
+  return { background, isPaper };
+}
+
+// materials lightened in the papel theme, and the white they move toward
+const PAPER_LIGHTENED_MATERIALS = new Set(["mat21"]);
+const PAPER_WHITE = new THREE.Color("white");
 
 // where the draggable light starts, also shown in the inspector until it moves
 const LIGHT_START: [number, number, number] = [-0.2, 0.9, -0.5];
@@ -72,6 +97,7 @@ interface ClassroomSceneProps {
 }
 
 function ClassroomScene({ onLoaded, reducedMotion, light, onLightMove }: ClassroomSceneProps) {
+  const { background, isPaper } = useThemeBackground();
   const groupRef = useRef<THREE.Group>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera>(null);
   const sphereRef = useRef<THREE.Mesh>(null!);
@@ -125,6 +151,20 @@ function ClassroomScene({ onLoaded, reducedMotion, light, onLightMove }: Classro
     });
   }, [scene]);
 
+  // papel: the floor and walls share the dark gray "mat21"; it is lightened so the room sits on paper.
+  // the scene is cached by useGLTF, so the original color is kept to restore it in the viewport theme
+  useEffect(() => {
+    scene.traverse((child) => {
+      const mesh = child as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const material = mesh.material as THREE.MeshStandardMaterial;
+      if (!PAPER_LIGHTENED_MATERIALS.has(material.name)) return;
+      material.userData.baseColor ??= material.color.clone();
+      material.color.copy(material.userData.baseColor);
+      if (isPaper) material.color.lerp(PAPER_WHITE, 0.55);
+    });
+  }, [scene, isPaper]);
+
   // the camera drifts with the mouse; reduced motion keeps it still
   useFrame((state) => {
     if (!cameraRef.current || isDragging) return;
@@ -161,7 +201,13 @@ function ClassroomScene({ onLoaded, reducedMotion, light, onLightMove }: Classro
         fov={responsiveFov}
       />
 
+      {/* the postprocessing output is opaque, so the scene paints the page background itself */}
+      {background && <color attach="background" args={[background]} />}
+
       <Environment preset="apartment" />
+
+      {/* papel: a white sky light lifts the room, so shadows read light gray instead of black */}
+      {isPaper && <hemisphereLight args={["white", "white", 0.6]} />}
 
       <TransformControls
         mode="translate"
@@ -216,40 +262,37 @@ function ClassroomScene({ onLoaded, reducedMotion, light, onLightMove }: Classro
 
       <ContactShadows
         position={[0, -0.5, 0]}
-        opacity={0.15}
+        opacity={isPaper ? 0.08 : 0.15}
         scale={10}
         blur={2.5}
         far={1}
       />
 
+      {/* no depth of field: it blurred most of the room. the dark vignette only fits the viewport theme */}
       <EffectComposer multisampling={0}>
         <SMAA />
-        <DepthOfField
-          focusDistance={0.015}
-          focalLength={0.035}
-          bokehScale={2}
-        />
         <Bloom
           luminanceThreshold={1.2}
           mipmapBlur
-          intensity={1.4}
+          // papel already has bright whites, so the glow is softer there
+          intensity={isPaper ? 0.5 : 1.4}
         />
         <Vignette
           eskil={false}
           offset={0.1}
-          darkness={1.1}
+          darkness={isPaper ? 0 : 1.1}
         />
       </EffectComposer>
     </>
   );
 }
 
-// light inspector, docked under the header; hidden below 900px, where it would cover the scene
+// light inspector, docked at the top left near the light; hidden below 900px, where it would cover the scene
 function LightInspector({ light, onChange }: { light: LightState; onChange: (light: LightState) => void }) {
   return (
     <section
       aria-labelledby="light-inspector-title"
-      className="surface-card pointer-events-auto absolute left-8 top-24 flex w-56 flex-col gap-4 rounded-xl p-4 max-[900px]:hidden"
+      className="surface-card pointer-events-auto absolute left-8 top-8 flex w-56 flex-col gap-4 rounded-xl p-4 max-[900px]:hidden"
     >
       <h2 id="light-inspector-title" className="font-mono text-sm font-normal tracking-normal">pointLight</h2>
 
@@ -304,6 +347,35 @@ function LightInspector({ light, onChange }: { light: LightState; onChange: (lig
   );
 }
 
+const EXTERNAL_LINK = "underline underline-offset-2 transition-colors duration-fast ease-out hover:text-foreground";
+
+// authors and version, shown in a small floating pill
+function Credits({ className }: { className?: string }) {
+  return (
+    <footer className={cn("flex-col gap-0.5 text-xs text-muted-foreground", className)}>
+      <p>
+        Desenvolvido por <span className="font-medium text-foreground">João Paulo Militão</span> (
+        <a href="https://github.com/jaopaulomilitao" target="_blank" rel="noreferrer" className={EXTERNAL_LINK}>
+          GitHub<span className="sr-only"> (abre em nova aba)</span>
+        </a>
+        ,{" "}
+        <a href="https://www.linkedin.com/in/joao-paulo-militao/" target="_blank" rel="noreferrer" className={EXTERNAL_LINK}>
+          LinkedIn<span className="sr-only"> (abre em nova aba)</span>
+        </a>
+        )
+      </p>
+      <p>
+        Orientado por <span className="font-medium text-foreground">Iális Cavalcante de Paula Junior</span> (
+        <a href="https://www.linkedin.com/in/ialis-cavalcante-046b3513/" target="_blank" rel="noreferrer" className={EXTERNAL_LINK}>
+          LinkedIn<span className="sr-only"> (abre em nova aba)</span>
+        </a>
+        )
+      </p>
+      <span className="font-mono text-[11px]">v0.2.0</span>
+    </footer>
+  );
+}
+
 export default function HomePage() {
   const [hasMounted, setHasMounted] = useState(false);
   // tracks the 3d model loading, to fade the loading screen out
@@ -330,7 +402,7 @@ export default function HomePage() {
   const percent = Math.round(progress);
 
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[32px_32px]">
+    <main className="relative h-dvh w-full overflow-hidden bg-background">
       {/* loading screen with the real gltf progress */}
       <div
         aria-hidden={isSceneLoaded}
@@ -362,65 +434,34 @@ export default function HomePage() {
           isSceneLoaded ? "opacity-100" : "translate-y-2 opacity-0",
         )}
       >
-        <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-4 bg-linear-to-b from-background via-background/80 to-transparent px-4 pb-10 pt-4 md:px-8">
-          {/* eslint-disable-next-line @next/next/no-img-element -- small svg, same as the sidebar */}
-          <img src="/ui/logo-horizontal.svg" alt="Graphics is Cool" className="pointer-events-auto h-9" />
-          <nav aria-label="Principal" className="pointer-events-auto flex items-center gap-1">
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/learn">Lições</Link>
-            </Button>
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/roadmap">Roadmap</Link>
-            </Button>
-            <Button variant="secondary" size="sm" asChild className="ml-1">
-              <Link href="/login">Entrar</Link>
-            </Button>
-          </nav>
-        </header>
-
         <LightInspector light={light} onChange={setLight} />
 
-        <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-background via-background/90 to-transparent pt-32">
-          <section className="pointer-events-auto flex max-w-xl flex-col gap-4 px-4 pb-8 md:px-8 md:pb-10">
-            <h1 className="text-4xl md:text-5xl">Aprenda computação gráfica mexendo na luz.</h1>
-            <p className="text-[15px] leading-relaxed text-muted-foreground md:text-base">
-              Lições práticas de Three.js da disciplina de Computação Gráfica da UFC Sobral. Arraste a luz da cena e veja a sombra responder.
-            </p>
-            <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-              <Button variant="practice" size="lg" asChild>
-                <Link href={firstLesson ? `/learn/${firstLesson.id}` : "/learn"}>
-                  Começar pela primeira lição
-                  <ArrowRight />
-                </Link>
-              </Button>
-              <Button variant="secondary" size="lg" asChild>
-                <Link href="/login">Já tenho conta</Link>
-              </Button>
-            </div>
-          </section>
+        {/* credits: a small pill at the top center, moving to the bottom center on wide screens */}
+        <Credits className="surface-card pointer-events-auto absolute left-1/2 top-4 flex w-[calc(100%-2rem)] -translate-x-1/2 rounded-xl px-4 py-2.5 text-center sm:w-max xl:bottom-6 xl:top-auto" />
 
-          <footer className="pointer-events-auto flex flex-col gap-1 border-t border-border px-4 py-3 text-[13px] text-muted-foreground md:flex-row md:items-center md:justify-between md:px-8">
-            <p>
-              Desenvolvido por <span className="text-foreground">João Paulo Militão</span> (
-              <a href="https://github.com/jaopaulomilitao" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
-                GitHub<span className="sr-only"> (abre em nova aba)</span>
-              </a>
-              ,{" "}
-              <a href="https://www.linkedin.com/in/joao-paulo-militao/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
-                LinkedIn<span className="sr-only"> (abre em nova aba)</span>
-              </a>
-              ). Orientado por <span className="text-foreground">Iális Cavalcante de Paula Junior</span> (
-              <a href="https://www.linkedin.com/in/ialis-cavalcante-046b3513/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
-                LinkedIn<span className="sr-only"> (abre em nova aba)</span>
-              </a>
-              ).
-            </p>
-            <span className="font-mono">v0.2.0</span>
-          </footer>
-        </div>
+        {/* hero: a compact card in the corner, so the scene keeps the screen */}
+        <section className="surface-card pointer-events-auto absolute inset-x-4 bottom-4 flex flex-col gap-3 rounded-xl p-5 sm:inset-x-auto sm:bottom-8 sm:right-8 sm:w-96 sm:gap-4 md:p-8">
+          {/* eslint-disable-next-line @next/next/no-img-element -- small svg, same as the sidebar */}
+          <img src="/ui/logo-horizontal.svg" alt="Graphics is Cool" className="h-7 self-start sm:mb-2 sm:h-9" />
+          <h1 className="text-2xl leading-[1.05] sm:text-3xl md:text-4xl">Aprenda computação gráfica mexendo na luz.</h1>
+          <p className="text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+            Lições práticas de Three.js da disciplina de Computação Gráfica da UFC Sobral. Arraste a luz da cena e veja a sombra responder.
+          </p>
+          <div className="flex flex-col gap-2 sm:mt-2">
+            <Button variant="practice" size="lg" asChild className="w-full">
+              <Link href={firstLesson ? `/learn/${firstLesson.id}` : "/learn"}>
+                Começar pela primeira lição
+                <ArrowRight />
+              </Link>
+            </Button>
+            <Button variant="ghost" size="lg" asChild className="w-full">
+              <Link href="/login">Já tenho conta</Link>
+            </Button>
+          </div>
+        </section>
       </div>
 
-      {/* the canvas sits above the dot grid and below the interface */}
+      {/* the canvas paints its own background and sits below the interface */}
       <div className="absolute inset-0 z-10">
         <Canvas
           shadows
