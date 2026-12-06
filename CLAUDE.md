@@ -4,18 +4,21 @@ Plataforma de ensino de Computação Gráfica (UFC Sobral): professores publicam
 
 ## Stack
 
-- Next.js **14.2.13** (App Router), React 18, TypeScript (strict)
-- Tailwind CSS **3.4.1** + shadcn (estilo `radix-nova`, pacote único `radix-ui`) + `lucide-react`
+- Next.js **16** (App Router, Turbopack), React 19, TypeScript (strict; `tsc` 7 nativo, com o 6 por baixo para o Next e o ESLint)
+- Tailwind CSS **4** (configuração CSS-first no `globals.css`, sem `tailwind.config.ts`) + shadcn (estilo `radix-nova`, pacote único `radix-ui`) + `lucide-react`
 - Zustand (stores por feature), Firebase (Auth, Firestore, Storage)
 - `@react-three/fiber` + `drei` + `postprocessing` (cena da landing), TipTap + lowlight (lições), `@xyflow/react` (roadmap), `sonner` (toasts), `next-themes`
 
 ## Comandos
 
+Gerenciador de pacotes: **pnpm** (versão fixada em `packageManager` no `package.json`). Não use `npm install`: não existe `package-lock.json`.
+
 ```bash
-npm run dev          # http://localhost:3000
-npm run build        # atenção: ignora erros de TS e ESLint (next.config.mjs)
-npm run lint
-npx tsc --noEmit     # use este para checar tipos de verdade
+pnpm install --frozen-lockfile
+pnpm dev             # http://localhost:3000
+pnpm build           # atenção: ignora erros de TS (next.config.mjs) e não roda o ESLint
+pnpm lint            # eslint (flat config em eslint.config.mjs)
+pnpm exec tsc --noEmit   # use este para checar tipos de verdade
 ```
 
 Não há testes automatizados. Verifique mudanças de interface rodando o `dev` e abrindo as rotas: `/`, `/login`, `/learn`, `/learn/[id]`, `/roadmap`, `/team`.
@@ -52,7 +55,7 @@ docs/               identidade visual e plano de migração (leia antes de mexer
 - Sem emoji na interface, sem `alert()` e sem `window.confirm()` (use `toast` do sonner e `Dialog`).
 - Todo campo com `<Label>` visível; ações são `<button>`/`<a>`; botões só com ícone têm `aria-label`.
 
-**Tailwind 3.4:** não use sintaxe do v4 (`in-data-*`, `has-data-*`, `ring-3`, `@theme`). Antes de escrever uma classe incomum, confirme que ela existe no v3.
+**Tailwind 4:** tokens, fontes, raios e durações ficam no `@theme` do `src/app/globals.css`; não existe `tailwind.config.ts`. Use os nomes do v4: `shadow-xs` (era `shadow-sm`), `outline-hidden` (era `outline-none`), `shrink-0`/`grow`, e o `!` de importante vai no fim (`m-0!`). Um `leading-*` explícito vence o `line-height` de `text-*` (também nas variantes responsivas). Antes de escrever uma classe incomum, confirme que ela existe no v4.
 
 **Ícones:** sempre `lucide-react`. Ao tocar num arquivo que importa `react-icons`, troque os ícones dele.
 
@@ -72,4 +75,4 @@ Regras da migração:
 - Mude só a camada visual e de acessibilidade. Não altere lógica de Firebase, stores, rotas ou a cena 3D além do que a fase pede.
 - Não remova os arquivos listados como "provavelmente sem uso" no diagnóstico; eles serão discutidos no PR final.
 - Não adicione dependências sem perguntar, exceto as previstas no plano.
-- Ao terminar uma fase, rode `npx tsc --noEmit` e `npm run lint`, percorra o checklist e descreva no PR o que mudou, com a lista de telas afetadas.
+- Ao terminar uma fase, rode `pnpm exec tsc --noEmit` e `pnpm lint`, percorra o checklist e descreva no PR o que mudou, com a lista de telas afetadas.

@@ -1,6 +1,4 @@
 // destination: src/components/ui/button.tsx (replaces the current file)
-// note: the current file uses tailwind v4-only variants (in-data-*, has-data-*, ring-3),
-// which are ignored by tailwind 3.4. this version only uses v3 syntax.
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
@@ -9,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
   // label never scales on press: the plate (::before) does. see docs/identidade/03-elevacao.md
-  "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium outline-none transition-colors duration-fast ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium outline-hidden transition-colors duration-fast ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

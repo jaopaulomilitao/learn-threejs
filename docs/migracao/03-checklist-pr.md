@@ -4,8 +4,8 @@ Copie esta lista na descrição de cada PR e marque o que se aplica.
 
 ## Build
 
-- [ ] `npm run build` passa.
-- [ ] `npm run lint` não tem erros novos.
+- [ ] `pnpm build` passa e `pnpm exec tsc --noEmit` não tem erros novos.
+- [ ] `pnpm lint` não tem erros novos.
 - [ ] Os mesmos fluxos funcionam como visitante, aluno e admin (login, abrir lição, roadmap, equipe).
 
 ## Identidade

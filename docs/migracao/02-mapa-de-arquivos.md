@@ -6,8 +6,8 @@ Todos os arquivos de `src/` com interface, o que muda em cada um e em qual PR. "
 
 | Arquivo | Mudança | PR | Base |
 |---|---|---|---|
-| `tailwind.config.ts` | tokens com `color-mix`, fontes, raios, curvas, durações; `main-*` deprecado | 1 (e 7 remove `main-*`) | ✓ |
-| `src/app/globals.css` | tokens papel/viewport, elevação, movimento, reduced motion | 1 | ✓ |
+| `tailwind.config.ts` | removido no PR de dependências (Tailwind 4); o tema foi para o `@theme` do `globals.css` | 1, deps | — |
+| `src/app/globals.css` | tokens papel/viewport, elevação, movimento, reduced motion; `@theme` do Tailwind 4 com cores, fontes, raios, curvas e durações; `main-*` deprecado | 1, deps (e 7 remove `main-*`) | ✓ |
 | `src/app/code-theme.css` | novo: tema de sintaxe "eixos" | 1 | ✓ |
 | `src/app/fonts/` | novo: Funnel Display (variável) + `OFL.txt` | 1 | — |
 | `src/app/layout.tsx` | fontes, `ThemeProvider`, `Toaster` único, `viewport.themeColor` | 1 (e 7 muda o padrão) | ✓ |
@@ -78,5 +78,5 @@ Todos os arquivos de `src/` com interface, o que muda em cada um e em qual PR. "
 | `react-icons` | remover quando não houver imports | 7 |
 | `react-rewards` | remover se o split RGB substituir o confete | 7 |
 | `react-lottie` | manter enquanto `edit/page.tsx` existir | — |
-| `@tailwindcss/typography` | adicionar (opcional, recomendado) | 3 |
+| `@tailwindcss/typography` | adicionar (opcional, recomendado; no Tailwind 4 entra com `@plugin` no `globals.css`) | 3 |
 | `next/font` Inter e DM Sans | remover do `layout.tsx` | 1 |

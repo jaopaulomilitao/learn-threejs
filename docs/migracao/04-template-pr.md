@@ -29,7 +29,7 @@ PR <n> de 7 do plano em `docs/migracao/01-plano-de-fases.md`.
 
 ## Como testar
 
-1. `npm install && npm run dev`
+1. `pnpm install --frozen-lockfile && pnpm dev`
 2. …
 
 ## Checklist
@@ -76,7 +76,7 @@ Oi, João! Estou trabalhando num fork com uma proposta de nova identidade visual
 
 1. **Tema escuro como padrão**, com um modo claro ("papel") para leitura longa. A ideia é a interface parecer um viewport 3D, com as cores do logo (vermelho, verde e azul) viradas os eixos X, Y e Z do Three.js.
 2. **Arquivos que parecem sem uso:** `LessonList.tsx`, `ButtonMenuAside.tsx`, `ImageUploader.tsx` e `app/edit/page.tsx` ainda são usados? Por enquanto não vou removê-los.
-3. **Tailwind:** posso manter a 3.4 nesta migração? (O `button.tsx` do shadcn veio com classes do v4 que não funcionam na 3.4; vou corrigir isso.)
+3. **Dependências:** no fork, atualizei tudo para as versões atuais (Next 16, React 19, Tailwind 4, TipTap 3) e troquei o npm pelo pnpm. Tudo bem levar isso junto no PR?
 
 A documentação completa está em https://github.com/vander-furtuna/learn-threejs/tree/main/docs.
 ```

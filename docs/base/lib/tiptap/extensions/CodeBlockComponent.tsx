@@ -41,7 +41,7 @@ export const CodeBlockComponent = ({ node, updateAttributes, editor }: NodeViewP
           <label className="flex items-center gap-2">
             <span className="sr-only">Linguagem do bloco de código</span>
             <select
-              className="cursor-pointer bg-transparent outline-none transition-colors hover:text-foreground focus-visible:text-foreground"
+              className="cursor-pointer bg-transparent outline-hidden transition-colors hover:text-foreground focus-visible:text-foreground"
               defaultValue={language}
               onChange={(event) => updateAttributes({ language: event.target.value })}
             >
@@ -73,7 +73,7 @@ export const CodeBlockComponent = ({ node, updateAttributes, editor }: NodeViewP
         </button>
       </div>
 
-      <pre className="!m-0 overflow-x-auto !bg-transparent px-5 py-4 font-mono text-sm leading-[1.8] custom-scrollbar">
+      <pre className="m-0! overflow-x-auto !bg-transparent px-5 py-4 font-mono text-sm leading-[1.8] custom-scrollbar">
         {/* the hljs class maps the lowlight tokens to code-theme.css */}
         <NodeViewContent<'code'> as="code" className={`hljs language-${language}`} />
       </pre>

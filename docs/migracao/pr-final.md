@@ -46,7 +46,7 @@ Resumo das regras: `docs/DESIGN.md`. Detalhes e motivos: `docs/identidade/`.
 
 ### Correções que vieram junto
 
-- `button.tsx` usava classes do Tailwind v4 (`in-data-*`, `has-data-*`, `ring-3`) que não funcionam na 3.4 do projeto.
+- `button.tsx` usava classes do Tailwind v4 (`in-data-*`, `has-data-*`, `ring-3`) que não funcionavam na 3.4 que o projeto usava.
 - O `<Toaster>` era importado no layout raiz mas não renderizado; login e landing agora mostram avisos.
 - No login, a senha começava visível; agora começa oculta, e os campos têm label e `autoComplete`.
 - Os tópicos da sidebar eram `<p onClick>`; agora são botões acessíveis por teclado.
@@ -55,6 +55,8 @@ Resumo das regras: `docs/DESIGN.md`. Detalhes e motivos: `docs/identidade/`.
 
 ### Dependências
 
+- Atualizadas para as versões atuais: Next 16, React 19, Tailwind 4 (tema no `@theme` do `globals.css`, sem `tailwind.config.ts`), TipTap 3, `@react-three/fiber` 9, `@xyflow/react` 13, Firebase 12, ESLint 10 (flat config), TypeScript 7.
+- Gerenciador de pacotes: pnpm (`pnpm-lock.yaml`; o `package-lock.json` estava desatualizado e foi removido).
 - Removidas: `@nextui-org/react`, `@nextui-org/skeleton`, `react-icons` (ícones unificados em `lucide-react`)
 - Adicionadas: <!-- ex.: @tailwindcss/typography -->
 
@@ -62,11 +64,11 @@ Resumo das regras: `docs/DESIGN.md`. Detalhes e motivos: `docs/identidade/`.
 
 - **Tema escuro como padrão.** Para voltar ao claro, troque `defaultTheme` para `"light"` no `src/app/layout.tsx`.
 - **Arquivos que parecem sem uso** (`LessonList.tsx`, `ButtonMenuAside.tsx`, `ImageUploader.tsx`, `app/edit/page.tsx`) não foram removidos. Se não forem mais usados, posso removê-los neste PR.
-- **Tailwind 3.4 mantido.** Migrar para o v4 pode ser um PR separado, com os mesmos tokens.
+- **Dependências atualizadas e pnpm.** Ficaram num commit/PR separado das mudanças de tela; se preferir, dá para revertê-lo sozinho.
 
 ### Como testar
 
-1. `npm install && npm run dev`
+1. `pnpm install --frozen-lockfile && pnpm dev`
 2. Navegar como visitante, aluno e admin: landing → login → lição → roadmap → equipe.
 3. Ligar "reduzir movimento" no sistema e repetir.
 

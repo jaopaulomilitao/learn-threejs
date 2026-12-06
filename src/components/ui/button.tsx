@@ -1,4 +1,3 @@
-// uses tailwind 3.4 syntax only (no in-data-*, has-data-* or ring-3 from v4).
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";

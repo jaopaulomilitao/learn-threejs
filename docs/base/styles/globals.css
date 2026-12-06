@@ -8,13 +8,118 @@
  *
  * every semantic token keeps the shadcn names, so existing ui/ components
  * keep working. new tokens: --panel, --axis-*, --light, --surface-*.
+ *
+ * tailwind 4: the theme (colors, fonts, radii, easings, durations) is declared
+ * in @theme below; there is no tailwind.config.ts.
  */
 
-@import "./code-theme.css";
+/* @xyflow/react 13 ships its css in @layer xyflow. declaring the order here puts it above
+   the preflight reset (panel margins survive) and below utilities (w-3, bg-slate-300 on
+   handles still win), the same result as tailwind 3 */
+@layer theme, base, xyflow, components, utilities;
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "./code-theme.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* docs/base holds reference copies of src files; keep them out of the generated css */
+@source not "../../docs";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* maps the css tokens below to tailwind utilities (bg-panel, text-axis-z-fg, rounded-xl…) */
+@theme inline {
+  --font-display: var(--font-funnel-display), var(--font-geist-sans), system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  /* rgb axes: x = prática, y = progresso, z = foco. "-fg" variants are safe for text. */
+  --color-axis-x: var(--axis-x);
+  --color-axis-y: var(--axis-y);
+  --color-axis-z: var(--axis-z);
+  --color-axis-x-fg: var(--axis-x-fg);
+  --color-axis-y-fg: var(--axis-y-fg);
+  --color-axis-z-fg: var(--axis-z-fg);
+  --color-light: var(--light);
+
+  /* deprecated: kept only while screens are migrated (see docs/migracao). remove in the last pr. */
+  --color-main-white: #f5f6f7;
+  --color-main-black: #334155;
+  --color-main-red: #ff4b4b;
+  --color-main-green: #00d287;
+  --color-main-blue: #1e88e5;
+
+  /* chips 6 · fields 10 · cards 14 · buttons pill */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: var(--radius);
+  --radius-xl: 14px;
+
+  /* the values live in :root below; these entries create ease-raise, ease-spring… */
+  --ease-out: var(--ease-out);
+  --ease-raise: var(--ease-raise);
+  --ease-in-out: var(--ease-in-out);
+  --ease-exit: var(--ease-exit);
+  --ease-push: var(--ease-push);
+  --ease-spring: var(--ease-spring);
+
+  --transition-duration-fast: 120ms;
+  --transition-duration-base: 200ms;
+  --transition-duration-slow: 320ms;
+
+  --animate-accordion-down: accordion-down 200ms var(--ease-out);
+  --animate-accordion-up: accordion-up 200ms var(--ease-exit);
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+/* same container as the tailwind 3 config: centered, 2rem gutter, capped at 1400px */
+@utility container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 2rem;
+
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
 
 @layer base {
   :root {
@@ -193,8 +298,23 @@
 }
 
 @layer base {
-  * {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
     @apply border-border;
+  }
+
+  /* tailwind 4 dropped these preflight defaults; kept so existing screens look the same */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #9ca3af;
   }
 
   html {
@@ -213,7 +333,10 @@
   }
 
   h1 {
-    @apply text-4xl leading-[1.05];
+    @apply text-4xl;
+    /* plain css on purpose: @apply leading-* would set --tw-leading, which tailwind 4
+       text-* utilities read, so an h1 with text-2xl would also get 1.05 */
+    line-height: 1.05;
   }
 
   h2 {
@@ -393,14 +516,12 @@
 /* motion                                                              */
 /* ------------------------------------------------------------------ */
 
-@layer utilities {
-  .animate-focus-in {
-    animation: focus-in var(--dur-slow) var(--ease-out) both;
-  }
+@utility animate-focus-in {
+  animation: focus-in var(--dur-slow) var(--ease-out) both;
+}
 
-  .animate-toast-in {
-    animation: toast-in var(--dur-slow) var(--ease-out) both;
-  }
+@utility animate-toast-in {
+  animation: toast-in var(--dur-slow) var(--ease-out) both;
 }
 
 @keyframes focus-in {
