@@ -47,16 +47,17 @@ export default function RootLayout({
       className={`${funnelDisplay.variable} ${GeistSans.variable} ${GeistMono.variable}`}
     >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
-        {/* phase 1-3: defaultTheme "light" (papel). final pr flips it to "dark" (viewport). */}
+        {/* viewport (dark) is the default; "modo papel" in the sidebar switches to light.
+            to make papel the default again, set defaultTheme to "light". */}
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
+          defaultTheme="dark"
           enableSystem={false}
           disableTransitionOnChange
         >
           <AuthListener />
           {children}
-          {/* single toaster for the whole app (remove the one in (dashboard)/layout.tsx) */}
+          {/* single toaster for the whole app */}
           <Toaster position="bottom-right" />
         </ThemeProvider>
       </body>

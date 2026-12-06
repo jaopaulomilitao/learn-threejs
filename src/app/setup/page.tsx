@@ -127,7 +127,7 @@ export default function SetupPage() {
             <button
                 onClick={handleBulkImport}
                 disabled={isImporting}
-                className="bg-main-black text-white px-6 py-3 rounded-lg font-bold disabled:opacity-50"
+                className="bg-foreground text-background px-6 py-3 rounded-lg font-bold disabled:opacity-50"
             >
                 {isImporting ? "Importando..." : "Iniciar Importação em Lote"}
             </button>

@@ -161,7 +161,7 @@ const EditPage = () => {
     }
 
     return (
-        <div className="flex w-full min-h-screen bg-main-white">
+        <div className="flex w-full min-h-screen bg-background">
             
             {/* renders the fixed sidebar component */}
             {memoizedSidebar}
@@ -205,7 +205,7 @@ const EditPage = () => {
                                     type="text"
                                     value={title}
                                     onChange={(e) => setTitle(e.target.value)}
-                                    className="w-full text-3xl font-extrabold tracking-tight text-center bg-transparent border-none md:text-4xl text-main-black focus:outline-hidden focus:ring-2 focus:ring-slate-200 rounded-md py-1"
+                                    className="w-full text-3xl font-extrabold tracking-tight text-center bg-transparent border-none md:text-4xl text-foreground focus:outline-hidden focus:ring-2 focus:ring-slate-200 rounded-md py-1"
                                     placeholder="Título da prática"
                                 />
                                 <textarea

@@ -50,6 +50,7 @@ import {
 import { PixelCounter } from "@/components/ui/pixel-counter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { PaperModeSwitch } from "./PaperModeSwitch";
 import {
   DndContext,
   closestCenter,
@@ -487,9 +488,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
       </div>
 
-      {/* the profile footer is only for real accounts */}
-      {!isVisitor && (
-        <div className="mt-3 shrink-0 border-t border-border pt-3">
+      <div className="mt-3 flex shrink-0 flex-col gap-1 border-t border-border pt-3">
+        {/* everyone can switch the theme, visitors included */}
+        <PaperModeSwitch />
+
+        {/* the profile is only for real accounts */}
+        {!isVisitor && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
@@ -518,8 +522,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
-      )}
+        )}
+      </div>
 
       <Dialog
         open={pendingDelete !== null}
