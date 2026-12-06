@@ -4,14 +4,14 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, PencilRuler } from "lucide-react";
 import { useLessonStore } from "@/features/lessons/store/useLessonStore";
+import { useLessonsQuery } from "@/features/lessons/api/queries";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { Button } from "@/components/ui/button";
 import { StatusChip } from "@/components/ui/status-chip";
 
 export default function LearnEmptyPage() {
   const setSelectedLessonId = useLessonStore((state) => state.setSelectedLessonId);
-  const lessons = useLessonStore((state) => state.lessons);
-  const loadLessons = useLessonStore((state) => state.loadLessons);
+  const { data: lessons = [] } = useLessonsQuery();
   const { user, userData } = useAuthStore();
   const isEditable = userData?.role === 'admin';
   const isVisitor = !user;
@@ -22,10 +22,6 @@ export default function LearnEmptyPage() {
   useEffect(() => {
       setSelectedLessonId(null);
   }, [setSelectedLessonId]);
-
-  useEffect(() => {
-      if (isVisitor && lessons.length === 0) loadLessons();
-  }, [isVisitor, lessons.length, loadLessons]);
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 lg:px-12 lg:py-10">

@@ -13,6 +13,7 @@ import { ThemeProvider } from "next-themes";
 import "./globals.css";
 import { AuthListener } from "@/features/auth/components/AuthListener";
 import { Toaster } from "@/components/ui/sonner";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 
 const funnelDisplay = localFont({
   src: "./fonts/FunnelDisplay-VariableFont_wght.ttf",
@@ -55,10 +56,12 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
-          <AuthListener />
-          {children}
-          {/* single toaster for the whole app */}
-          <Toaster position="bottom-right" />
+          <QueryProvider>
+            <AuthListener />
+            {children}
+            {/* single toaster for the whole app */}
+            <Toaster position="bottom-right" />
+          </QueryProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -25,7 +25,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { useLessonStore } from "@/features/lessons/store/useLessonStore";
+import { useLessonsQuery } from "@/features/lessons/api/queries";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -385,17 +385,12 @@ export default function HomePage() {
   const [light, setLight] = useState<LightState>(LIGHT_INITIAL);
 
   // "start with the first lesson" goes straight to it once the list is in; until then, to /learn
-  const lessons = useLessonStore((state) => state.lessons);
-  const loadLessons = useLessonStore((state) => state.loadLessons);
+  const { data: lessons = [] } = useLessonsQuery();
   const firstLesson = lessons.find((lesson) => lesson.visible !== false && lesson.id);
 
   useEffect(() => {
     setHasMounted(true);
   }, []);
-
-  useEffect(() => {
-    if (lessons.length === 0) loadLessons();
-  }, [lessons.length, loadLessons]);
 
   if (!hasMounted) return null;
 
