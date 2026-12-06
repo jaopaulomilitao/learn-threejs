@@ -47,10 +47,10 @@ export default function RoadmapPage() {
         setIsSaving(true);
         try {
             await saveRoadmap(nodes, edges);
-            toast.success("Mapa salvo");
+            toast.success("Roadmap salvo");
         } catch (error) {
             console.error('failed to save roadmap:', error);
-            toast.error("Não foi possível salvar o mapa. Tente de novo.");
+            toast.error("Não foi possível salvar o roadmap. Tente de novo.");
         } finally {
             setIsSaving(false);
         }
@@ -69,8 +69,12 @@ export default function RoadmapPage() {
 
     if (isLoading) {
         return (
-            <div role="status" className="flex h-[calc(100dvh-4rem)] items-center justify-center font-mono text-xs text-muted-foreground lg:h-dvh">
-                Carregando o mapa…
+            // empty canvas (same dot grid as the map) while the roadmap loads
+            <div
+                role="status"
+                className="flex h-[calc(100dvh-4rem)] items-center justify-center bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[24px_24px] font-mono text-xs text-muted-foreground lg:h-dvh"
+            >
+                carregando roadmap
             </div>
         );
     }
