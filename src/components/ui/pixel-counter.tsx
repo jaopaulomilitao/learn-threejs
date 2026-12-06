@@ -44,7 +44,8 @@ function PixelCounter({ value, minDigits = 1, className }: PixelCounterProps) {
           </span>
         ))}
       </span>
-      <span aria-hidden="true" className="text-[0.45em] text-axis-y-fg">
+      {/* the unit follows the digits but never drops below 10px, so it stays legible at text-sm */}
+      <span aria-hidden="true" className="text-[length:max(0.45em,10px)] text-axis-y-fg">
         px
       </span>
     </span>

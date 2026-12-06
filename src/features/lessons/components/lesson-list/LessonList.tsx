@@ -11,7 +11,7 @@ import {
 import ButtonMenuAside from "../../../../components/ui/button-menu-aside/ButtonMenuAside";
 import { FiBookOpen, FiBook } from "react-icons/fi";
 import { Button } from "@nextui-org/react";
-import Skeleton from "@/components/ui/skeleton/Skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import { LuFilePlus } from "react-icons/lu";
 
 // dnd-kit imports

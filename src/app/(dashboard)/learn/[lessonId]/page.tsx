@@ -9,7 +9,7 @@ import { useLesson } from "@/features/lessons/hooks/useLesson";
 import { useLessonStore } from "@/features/lessons/store/useLessonStore";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { uploadImage } from "@/features/lessons/api/storage";
-import Skeleton from "@/components/ui/skeleton/Skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // conditionally imports the editor (for admins) and viewer (for students/guests)
 const Editor = dynamic(() => import("@/components/layout/editor/Editor"), { ssr: false });

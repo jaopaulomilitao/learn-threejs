@@ -1,6 +1,19 @@
 "use client";
 
 import { useEffect, useState, HTMLAttributes, useMemo } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  EllipsisVertical,
+  Eye,
+  EyeOff,
+  FilePlus,
+  GripVertical,
+  LogOut,
+  Map as MapIcon,
+  Trash2,
+  Users,
+} from "lucide-react";
 import {
   fetchLessons,
   addLesson,
@@ -8,39 +21,34 @@ import {
   updateLesson,
   updateLessonsBatch,
 } from "@/features/lessons/api/firestore";
-import {
-  FiBookOpen,
-  FiMap,
-  FiTrash2,
-  FiMoreVertical,
-  FiEyeOff,
-  FiEye,
-  FiShield
-} from "react-icons/fi";
-import { MdOutlineDragIndicator } from "react-icons/md";
-import { LuFilePlus } from "react-icons/lu";
-import clsx from "clsx";
 import { useLessonStore } from "@/features/lessons/store/useLessonStore";
-import Link from "next/link";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
-import { FiLogOut } from "react-icons/fi";
-// shadcn ui imports
+import { useTeamStore } from "@/features/teams/store/useTeamStore";
+import { cn } from "@/lib/utils";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useTeamStore } from "@/features/teams/store/useTeamStore";
-// dnd-kit imports
+import { PixelCounter } from "@/components/ui/pixel-counter";
+import { Skeleton } from "@/components/ui/skeleton";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import {
   DndContext,
   closestCenter,
@@ -72,26 +80,38 @@ interface Lesson {
 interface SidebarProps extends HTMLAttributes<HTMLDivElement> {
   onSelectLesson: (lessonId: string) => void;
   selectedLessonId: string | null;
-  isEditable?: boolean; 
+  isEditable?: boolean;
   isMobile?: boolean;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-interface SortableAccordionItemProps {
+interface SortableLessonRowProps {
   lesson: Lesson;
+  position: number;
   isSelected: boolean;
   isEditable: boolean;
-  onDelete: (id: string) => void;
+  onDelete: (lesson: Lesson) => void;
   onToggleVisibility: (id: string, currentVisibility?: boolean) => void;
 }
 
-const SortableAccordionItem = ({
+// builds the classes of a top-level navigation link; the current page is raised.
+// below lg the sidebar only lives in the mobile sheet, where touch targets grow to 44px
+const navLinkClass = (isActive: boolean) =>
+  cn(
+    "flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm font-medium max-lg:h-11 transition-colors duration-fast ease-out [&_svg]:size-4 [&_svg]:shrink-0",
+    isActive
+      ? "surface-raise text-foreground"
+      : "text-muted-foreground hover:bg-accent hover:text-foreground",
+  );
+
+// lesson row — flat list, the selected row is raised; admins also get a drag handle and a menu
+const SortableLessonRow = ({
   lesson,
+  position,
   isSelected,
   isEditable,
   onDelete,
   onToggleVisibility,
-}: SortableAccordionItemProps) => {
+}: SortableLessonRowProps) => {
   const {
     attributes,
     listeners,
@@ -104,11 +124,10 @@ const SortableAccordionItem = ({
   const style = {
     transform: CSS.Translate.toString(transform),
     transition,
-    zIndex: isDragging ? 50 : 1,
-    ...(isDragging ? { position: "relative" as const } : {}),
   };
 
   const setActiveTopic = useLessonStore((state) => state.setActiveTopic);
+  const isHidden = lesson.visible === false;
 
   const extractedTopics = useMemo(() => {
     if (lesson.topics && lesson.topics.length > 0) {
@@ -130,110 +149,106 @@ const SortableAccordionItem = ({
       value={lesson.id}
       ref={setNodeRef}
       style={style}
-      className={clsx(
-        "px-2.5 rounded-lg mb-2 transition-colors border-none w-full max-w-full overflow-hidden data-[state=open]:pb-2",
-        isSelected
-          ? "bg-[#2A3649] shadow-xs"
-          : "bg-transparent hover:bg-white/5",
-        lesson.visible === false && isEditable ? "opacity-60" : "opacity-100",
-        isDragging && "shadow-lg bg-[#2A3649] opacity-90 scale-[1.02]",
+      className={cn(
+        "border-0",
+        isDragging && "relative z-10 opacity-90",
+        isHidden && isEditable && "opacity-60",
       )}
     >
-      <div className="flex items-center w-full min-w-0 gap-1.5">
+      <div className="flex items-center gap-0.5">
         {isEditable && (
-          <div
+          <button
+            type="button"
             {...listeners}
             {...attributes}
-            className="cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-200 shrink-0 p-1 touch-none"
-            style={{ touchAction: "none" }}
+            aria-label={`Reordenar ${lesson.title}`}
+            className="flex h-10 w-5 shrink-0 cursor-grab max-lg:h-11 touch-none items-center justify-center rounded-sm text-muted-foreground hover:text-foreground active:cursor-grabbing"
           >
-            <MdOutlineDragIndicator size={18} />
-          </div>
+            <GripVertical className="size-4" aria-hidden="true" />
+          </button>
         )}
 
-        <div className="flex-1 min-w-0">
-          <AccordionTrigger className="py-3 hover:no-underline w-full [&>svg]:shrink-0 [&>svg]:text-white pr-1">
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div
-                className="w-3.5 h-3.5 rounded-[4px] shrink-0"
-                style={{ backgroundColor: lesson.colorTag }}
-              />
-              <span
-                className={clsx(
-                  "text-sm font-semibold truncate block text-left",
-                  lesson.visible === false ? "text-slate-400" : "text-white",
-                )}
-              >
-                {lesson.title}
+        {/* the trigger sits inside a flex header that does not grow on its own */}
+        <div className="min-w-0 flex-1">
+          <AccordionTrigger
+            aria-current={isSelected ? "page" : undefined}
+            className={cn(
+              "h-10 min-w-0 gap-2.5 rounded-md px-2.5 py-0 text-sm font-medium max-lg:h-11 transition-colors duration-fast ease-out hover:no-underline [&>svg:last-child]:hidden",
+              isSelected
+                ? "surface-raise text-foreground"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className="size-3 shrink-0 rounded-[3px]"
+              style={{ backgroundColor: lesson.colorTag }}
+            />
+            <span className="flex-1 truncate text-left">{lesson.title}</span>
+            {isHidden && (
+              <span className="flex shrink-0 text-muted-foreground">
+                <EyeOff className="size-3.5" aria-hidden="true" />
+                <span className="sr-only">(oculta)</span>
               </span>
-              {lesson.visible === false && (
-                <FiEyeOff className="text-slate-400 shrink-0 ml-1" size={14} />
-              )}
-            </div>
+            )}
+            <span className="font-mono text-[11px] text-muted-foreground">
+              {String(position).padStart(2, "0")}
+            </span>
           </AccordionTrigger>
         </div>
 
         {isEditable && (
-          <div onClick={(e) => e.stopPropagation()} className="shrink-0">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-md transition-all outline-hidden">
-                  <FiMoreVertical size={16} />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                className="w-48 bg-white border-slate-200 shadow-lg text-main-black rounded-xl"
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Opções de ${lesson.title}`}
+                className="shrink-0"
               >
-                <DropdownMenuItem
-                  onClick={() => onToggleVisibility(lesson.id, lesson.visible)}
-                  className="cursor-pointer py-2 font-medium"
-                >
-                  {lesson.visible === false ? (
-                    <>
-                      <FiEye className="mr-2 h-4 w-4" /> Tornar visível
-                    </>
-                  ) : (
-                    <>
-                      <FiEyeOff className="mr-2 h-4 w-4" /> Ocultar prática
-                    </>
-                  )}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => onDelete(lesson.id)}
-                  className="cursor-pointer py-2 font-medium text-red-500 focus:text-red-600 focus:bg-red-50"
-                >
-                  <FiTrash2 className="mr-2 h-4 w-4" />
-                  <span>Excluir prática</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+                <EllipsisVertical />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem
+                onClick={() => onToggleVisibility(lesson.id, lesson.visible)}
+              >
+                {isHidden ? <Eye /> : <EyeOff />}
+                {isHidden ? "Tornar visível" : "Ocultar prática"}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => onDelete(lesson)}
+              >
+                <Trash2 />
+                Excluir prática
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
 
-      <AccordionContent>
-        <div className="flex flex-col gap-2.5 pl-[26px] border-l-2 border-slate-600/50 ml-[6px] mt-1">
-          {extractedTopics.length > 0 ? (
-            extractedTopics.map((topic: string, index: number) => (
-              <p
-                key={index}
-                onClick={() => setActiveTopic(topic)}
-                className="text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer truncate"
-                title={topic}
-              >
-                <span className="text-red-400 font-bold mr-1">
-                  {index + 1}.
-                </span>{" "}
-                {topic}
-              </p>
-            ))
-          ) : (
-            <p className="text-xs font-medium text-slate-500 italic truncate">
-              Nenhum tópico...
-            </p>
-          )}
-        </div>
+      <AccordionContent className="pb-1">
+        {extractedTopics.length > 0 ? (
+          <ol className="ml-[15px] mt-1 flex flex-col border-l border-border pl-4">
+            {extractedTopics.map((topic) => (
+              <li key={topic}>
+                <button
+                  type="button"
+                  onClick={() => setActiveTopic(topic)}
+                  title={topic}
+                  className="w-full truncate py-1.5 text-left text-[13px] text-muted-foreground transition-colors duration-fast ease-out hover:text-foreground"
+                >
+                  {topic}
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="ml-[15px] mt-1 border-l border-border py-1.5 pl-4 text-[13px] text-muted-foreground">
+            Sem tópicos ainda
+          </p>
+        )}
       </AccordionContent>
     </AccordionItem>
   );
@@ -247,16 +262,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [loading, setLoading] = useState(true);
+  const [pendingDelete, setPendingDelete] = useState<Lesson | null>(null);
 
+  const pathname = usePathname();
   const { user, userData, logout } = useAuthStore();
   const { teams, loadData: loadTeams } = useTeamStore();
 
   const canEdit = isEditable || userData?.role === "admin";
 
-  // Identifica se é um visitante baseando-se na existência do usuário, role ou no nome mockado
-  const isVisitor = 
-    !user || 
-    !userData || 
+  // a visitor has no user, no profile or the mocked "john doe" profile
+  const isVisitor =
+    !user ||
+    !userData ||
     userData.name?.toLowerCase() === "john doe";
 
   const sensors = useSensors(
@@ -292,11 +309,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setLessons(lessonsData as Lesson[]);
   };
 
-  const handleDeleteLesson = async (id: string) => {
-    const isConfirmed = window.confirm(
-      "Tem certeza que deseja apagar esta lição?",
-    );
-    if (!isConfirmed) return;
+  // deletes the lesson chosen in the confirmation dialog
+  const confirmDelete = async () => {
+    if (!pendingDelete) return;
+    const { id } = pendingDelete;
+    setPendingDelete(null);
 
     setLessons((prev) => prev.filter((lesson) => lesson.id !== id));
     try {
@@ -363,18 +380,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     ? lessons
     : lessons.filter((l) => l.visible !== false);
 
-  const getInitials = (name?: string) => {
-    // Fallback atualizado para evitar o 'AD' se o nome falhar
-    if (!name || name === "John Doe") return "VI";
-    return name
-      .split(" ")
-      .filter(Boolean)
-      .map((n) => n[0])
-      .join("")
-      .substring(0, 2)
-      .toUpperCase();
-  };
-
   useEffect(() => {
       if (user && userData?.teamId && !isVisitor) {
           loadTeams();
@@ -389,156 +394,164 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-      className={clsx(
-        "bg-white flex flex-col overflow-hidden p-4 pb-6 z-50",
+      className={cn(
+        "flex flex-col bg-panel px-3 pb-4 pt-5",
+        // inside the mobile sheet it stays in the flow, so the sheet close button stays on top
         isMobile
-          ? "w-full h-full"
-          : "fixed left-0 top-0 h-screen w-[280px] border-r border-slate-200 hidden lg:flex",
+          ? "h-full w-full"
+          : "fixed left-0 top-0 z-50 hidden h-screen w-[280px] border-r border-border lg:flex",
       )}
     >
-      <div className="mb-6 mt-2 flex flex-col justify-start w-full px-2 shrink-0">
-        <div className="pb-6">
-          <img
-            src="/ui/logo-horizontal.svg"
-            alt="Graphics is Cool"
-            className="h-9 object-contain"
-          />
-        </div>
-        <div className="w-full h-[1.5px] bg-[linear-gradient(to_right,#cbd5e1_50%,transparent_50%)] bg-[length:12px_1px]"></div>
+      <div className="shrink-0 px-2.5 pb-5">
+        <img
+          src="/ui/logo-horizontal.svg"
+          alt="Graphics is Cool"
+          className="h-[30px] object-contain"
+        />
       </div>
 
-      <div className="flex flex-col gap-2 mb-4 shrink-0">
-        {/* Roadmap agora fica fora da validação, visível para todos (visitantes inclusos) */}
+      <nav aria-label="Principal" className="flex shrink-0 flex-col gap-0.5">
+        {/* roadmap is open to everyone, visitors included */}
         <Link
           href="/roadmap"
-          className="flex items-center gap-3 w-full p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-main-black font-semibold transition-colors shadow-xs text-sm outline-hidden"
+          aria-current={pathname === "/roadmap" ? "page" : undefined}
+          className={navLinkClass(pathname === "/roadmap")}
         >
-          <FiMap className="text-lg shrink-0" />
-          <span>Roadmap</span>
+          <MapIcon aria-hidden="true" />
+          Roadmap
         </Link>
 
-        {/* Gestão de Equipe fica restrita aos usuários genuínos */}
+        {/* team pages need a real account */}
         {!isVisitor && (
-          <Link 
+          <Link
             href="/team"
-            className="flex items-center gap-3 w-full p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-main-black font-semibold transition-colors shadow-xs text-sm outline-hidden"
+            aria-current={pathname === "/team" ? "page" : undefined}
+            className={navLinkClass(pathname === "/team")}
           >
-            <FiShield className="text-lg shrink-0" />
-            <span>{canEdit ? 'Gestão de Equipes' : 'Minha Equipe'}</span>
+            <Users aria-hidden="true" />
+            {canEdit ? "Gestão de equipes" : "Minha equipe"}
           </Link>
+        )}
+      </nav>
+
+      <h2
+        id="sidebar-lessons"
+        className="mt-6 shrink-0 px-2.5 pb-2 font-mono text-xs font-normal tracking-normal text-muted-foreground"
+      >
+        lições
+      </h2>
+
+      {/* the gutter keeps the raised plates of the rows inside the scroll area */}
+      <div className="custom-scrollbar -mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-2">
+        {loading ? (
+          <div className="flex flex-col gap-1" aria-hidden="true">
+            <Skeleton className="h-10 rounded-md" />
+            <Skeleton className="h-10 rounded-md" />
+            <Skeleton className="h-10 rounded-md" />
+          </div>
+        ) : (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={displayedLessons.map((l) => l.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <Accordion
+                type="single"
+                collapsible
+                value={selectedLessonId || ""}
+                onValueChange={onSelectLesson}
+                aria-labelledby="sidebar-lessons"
+                className="gap-0.5"
+              >
+                {displayedLessons.map((lesson, index) => (
+                  <SortableLessonRow
+                    key={lesson.id}
+                    lesson={lesson}
+                    position={index + 1}
+                    isSelected={selectedLessonId === lesson.id}
+                    isEditable={canEdit}
+                    onDelete={setPendingDelete}
+                    onToggleVisibility={handleToggleVisibility}
+                  />
+                ))}
+              </Accordion>
+            </SortableContext>
+          </DndContext>
+        )}
+
+        {canEdit && !loading && (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleAddLesson}
+            className="mt-3 w-full"
+          >
+            <FilePlus />
+            Adicionar prática
+          </Button>
         )}
       </div>
 
-      <div className="w-full flex-1 min-h-0 overflow-y-auto custom-scrollbar pb-2">
-        <Accordion
-          type="single"
-          collapsible
-          defaultValue="lessons-global"
-          className="w-full"
-        >
-          <AccordionItem
-            value="lessons-global"
-            className="bg-main-black rounded-xl p-3 border-none shadow-md transition-all duration-300"
-          >
-            <AccordionTrigger className="py-0 hover:no-underline [&>svg]:text-white">
-              <div className="flex items-center gap-3 text-white">
-                <FiBookOpen className="text-lg shrink-0" />
-                <span className="font-semibold text-sm tracking-wide">
-                  Lições
-                </span>
-              </div>
-            </AccordionTrigger>
-
-            <AccordionContent className="pt-4 pb-0">
-              <div className="flex flex-col w-full">
-                {loading ? (
-                  <div className="flex flex-col gap-2">
-                    <Skeleton className="w-full h-12 rounded-lg bg-slate-700/50" />
-                    <Skeleton className="w-full h-12 rounded-lg bg-slate-700/50" />
-                    <Skeleton className="w-full h-12 rounded-lg bg-slate-700/50" />
-                  </div>
-                ) : (
-                  <DndContext
-                    sensors={sensors}
-                    collisionDetection={closestCenter}
-                    onDragEnd={handleDragEnd}
-                  >
-                    <SortableContext
-                      items={displayedLessons.map((l) => l.id)}
-                      strategy={verticalListSortingStrategy}
-                    >
-                      <Accordion
-                        type="single"
-                        collapsible
-                        value={selectedLessonId || ""}
-                        onValueChange={onSelectLesson}
-                        className="w-full"
-                      >
-                        {displayedLessons.map((lesson) => (
-                          <SortableAccordionItem
-                            key={lesson.id}
-                            lesson={lesson}
-                            isSelected={selectedLessonId === lesson.id}
-                            isEditable={canEdit}
-                            onDelete={handleDeleteLesson}
-                            onToggleVisibility={handleToggleVisibility}
-                          />
-                        ))}
-                      </Accordion>
-                    </SortableContext>
-                  </DndContext>
-                )}
-              </div>
-
-              {canEdit && (
-                <button
-                  onClick={handleAddLesson}
-                  className="mt-4 w-full bg-white text-main-black py-2.5 rounded-lg font-bold text-sm flex items-center justify-center gap-2 hover:bg-slate-100 transition-colors shadow-xs shrink-0"
-                >
-                  <LuFilePlus className="text-base" />
-                  Adicionar prática
-                </button>
-              )}
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
-      </div>
-
-      {/* Profile Footer agora só aparece se NÃO for um visitante */}
+      {/* the profile footer is only for real accounts */}
       {!isVisitor && (
-        <div className="mt-4 pt-3 shrink-0 border-t border-slate-100">
+        <div className="mt-3 shrink-0 border-t border-border pt-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-3 w-full p-2 rounded-xl hover:bg-slate-50 transition-colors text-left outline-hidden">
-                <Avatar className="h-10 w-10 border border-slate-200 shrink-0">
-                  <AvatarFallback className="bg-main-black text-white font-bold text-xs">
-                    {getInitials(userData.name)}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex flex-col min-w-0 text-left">
-                    <p className="text-sm font-bold text-main-black leading-tight truncate">
-                      {userData.name || 'Usuário'}
-                    </p>
-                    <p className="text-xs font-semibold text-slate-500 truncate">
-                      {userData.pixels} Pixels • {userTeamName}
-                    </p>
-                  </div>
+              <button
+                type="button"
+                className="flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors duration-fast ease-out hover:bg-accent"
+              >
+                <UserAvatar name={userData.name} size="lg" />
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="truncate text-sm font-medium text-foreground">
+                    {userData.name || "Usuário"}
+                  </span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    {userTeamName}
+                  </span>
+                </span>
+                <PixelCounter
+                  value={userData.pixels ?? 0}
+                  className="shrink-0 text-sm text-foreground"
+                />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              className="w-56 bg-white border-slate-200 shadow-lg text-main-black rounded-xl mb-2"
-            >
-              <DropdownMenuItem
-                onClick={logout}
-                className="cursor-pointer py-2.5 font-medium text-red-500 focus:text-red-600 focus:bg-red-50"
-              >
-                <FiLogOut className="mr-2 h-4 w-4" /> Sair
+            <DropdownMenuContent align="end" side="top" className="w-56">
+              <DropdownMenuItem variant="destructive" onClick={logout}>
+                <LogOut />
+                Sair
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       )}
+
+      <Dialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+      >
+        <DialogContent className="surface-card rounded-xl border-0">
+          <DialogHeader>
+            <DialogTitle>Excluir “{pendingDelete?.title}”?</DialogTitle>
+            <DialogDescription>
+              A prática e o conteúdo dela serão apagados. Isso não pode ser desfeito.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setPendingDelete(null)}>
+              Cancelar
+            </Button>
+            <Button variant="destructive" onClick={confirmDelete}>
+              <Trash2 />
+              Excluir prática
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </aside>
   );
 };
