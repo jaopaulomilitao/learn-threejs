@@ -74,7 +74,7 @@ function ClassroomScene({ onLoaded }: { onLoaded: () => void }) {
         material.needsUpdate = true;
       }
 
-      if ((child as any).isLight) {
+      if ((child as THREE.Light).isLight) {
         (child as THREE.Light).intensity = 0.5;
       }
     });

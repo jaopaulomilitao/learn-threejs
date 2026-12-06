@@ -77,13 +77,21 @@ interface SidebarProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+interface SortableAccordionItemProps {
+  lesson: Lesson;
+  isSelected: boolean;
+  isEditable: boolean;
+  onDelete: (id: string) => void;
+  onToggleVisibility: (id: string, currentVisibility?: boolean) => void;
+}
+
 const SortableAccordionItem = ({
   lesson,
   isSelected,
   isEditable,
   onDelete,
   onToggleVisibility,
-}: any) => {
+}: SortableAccordionItemProps) => {
   const {
     attributes,
     listeners,
