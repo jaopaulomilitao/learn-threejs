@@ -22,6 +22,7 @@ import {
   updateLessonsBatch,
 } from "@/features/lessons/api/firestore";
 import { useLessonStore } from "@/features/lessons/store/useLessonStore";
+import { lessonTopics } from "@/features/lessons/utils/topics";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { useTeamStore } from "@/features/teams/store/useTeamStore";
 import { cn } from "@/lib/utils";
@@ -129,20 +130,10 @@ const SortableLessonRow = ({
   const setActiveTopic = useLessonStore((state) => state.setActiveTopic);
   const isHidden = lesson.visible === false;
 
-  const extractedTopics = useMemo(() => {
-    if (lesson.topics && lesson.topics.length > 0) {
-      return lesson.topics;
-    }
-    if (!lesson.content || typeof window === "undefined") return [];
-
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(lesson.content, "text/html");
-    const headings = Array.from(doc.querySelectorAll("h1, h2, h3"));
-
-    return headings
-      .map((h) => h.textContent?.trim() || "")
-      .filter((text) => text.length > 0);
-  }, [lesson.content, lesson.topics]);
+  const extractedTopics = useMemo(
+    () => lessonTopics({ topics: lesson.topics, content: lesson.content }),
+    [lesson.content, lesson.topics],
+  );
 
   return (
     <AccordionItem

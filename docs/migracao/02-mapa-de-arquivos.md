@@ -78,5 +78,5 @@ Todos os arquivos de `src/` com interface, o que muda em cada um e em qual PR. "
 | `react-icons` | remover quando não houver imports | 7 |
 | `react-rewards` | remover se o split RGB substituir o confete | 7 |
 | `react-lottie` | manter enquanto `edit/page.tsx` existir | — |
-| `@tailwindcss/typography` | adicionar (opcional, recomendado; no Tailwind 4 entra com `@plugin` no `globals.css`) | 3 |
+| `@tailwindcss/typography` | não instalado: o PR 3 estilizou o conteúdo pelas extensões do TipTap (`lesson-extensions.ts`) | 3 |
 | `next/font` Inter e DM Sans | remover do `layout.tsx` | 1 |

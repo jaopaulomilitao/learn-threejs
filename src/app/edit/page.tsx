@@ -11,6 +11,7 @@ import Image from 'next/image';
 import Sidebar from '@/components/layout/sidebar/Sidebar';
 import { uploadImage } from '@/features/lessons/api/storage';
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from 'sonner';
 import dynamic from 'next/dynamic';
 
 // dynamically imports lottie to completely disable server-side rendering for this component
@@ -87,7 +88,7 @@ const EditPage = () => {
                 lessonDataPayload.bannerImage = uploadedImageUrl;
             } catch (error) {
                 console.error('failed to upload image:', error);
-                alert('Erro ao fazer upload da imagem. Tente novamente.');
+                toast.error('Não foi possível enviar a imagem. Tente de novo.');
                 setImageUploading(false);
                 return;
             }

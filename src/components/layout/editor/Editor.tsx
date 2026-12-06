@@ -1,38 +1,36 @@
 'use client';
 import { useEffect, Dispatch, SetStateAction } from 'react';
-import { useEditor, EditorContent, ReactNodeViewRenderer } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
-import BulletList from '@tiptap/extension-bullet-list';
-import ImageResize from 'tiptap-extension-resize-image';
-import OrderedList from '@tiptap/extension-ordered-list';
-import ListItem from '@tiptap/extension-list-item';
-import Heading from '@tiptap/extension-heading';
-import Blockquote from '@tiptap/extension-blockquote';
-import HorizontalRule from '@tiptap/extension-horizontal-rule';
-import Paragraph from '@tiptap/extension-paragraph';
-import Text from '@tiptap/extension-text';
-import TextAlign from '@tiptap/extension-text-align';
-import Link from '@tiptap/extension-link'; 
+import { useEditor, EditorContent } from '@tiptap/react';
+import {
+  AppWindow,
+  Bold,
+  Heading1,
+  Heading2,
+  Heading3,
+  Image as ImageIcon,
+  Italic,
+  Link as LinkIcon,
+  List,
+  ListOrdered,
+  SquareCode,
+  TextAlignCenter,
+  TextAlignEnd,
+  TextAlignJustify,
+  TextAlignStart,
+  TextQuote,
+} from 'lucide-react';
+import { toast } from 'sonner';
 import { uploadImage } from '@/features/images/api/storage';
-import Iframe from '@/lib/tiptap/extensions/Embed';
-import { FaBold, FaItalic, FaQuoteLeft, FaCode, FaListUl, FaListOl, FaImage, FaLink, FaAlignLeft, FaAlignCenter, FaAlignRight, FaAlignJustify } from 'react-icons/fa'; 
-import ExtensionButton from '@/components/ui/extension-button/ExtensionButton'; 
-import { AiOutlineCodepen } from 'react-icons/ai';
-import { TbH1, TbH2, TbH3 } from 'react-icons/tb';
-
-// new imports for syntax highlighting
-import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
-import { common, createLowlight } from 'lowlight';
-import { CodeBlockComponent } from '@/lib/tiptap/extensions/CodeBlockComponent';
-// import 'highlight.js/styles/atom-one-dark.css'; // injects the atom one dark theme
-
-// initializes lowlight with common programming languages
-const lowlight = createLowlight(common);
+import ExtensionButton from '@/components/ui/extension-button/ExtensionButton';
+import { lessonExtensions } from '@/lib/tiptap/extensions/lesson-extensions';
 
 interface EditorProps {
   content: string | null;
   onChange: Dispatch<SetStateAction<string | null>>;
 }
+
+// thin vertical line between toolbar groups
+const ToolbarDivider = () => <div aria-hidden="true" className="mx-1 w-px self-stretch bg-border" />;
 
 const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
   const editor = useEditor({
@@ -40,70 +38,14 @@ const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
     immediatelyRender: false,
     // keeps the toolbar active states in sync (tiptap 3 no longer re-renders on every transaction)
     shouldRerenderOnTransaction: true,
-    extensions: [
-      StarterKit.configure({
-        // disables the default code block to prevent conflicts with the lowlight extension
-        codeBlock: false,
-        // starter kit v3 bundles these; link is configured below and the others were not used in v2
-        link: false,
-        underline: false,
-        listKeymap: false,
-        trailingNode: false,
-      }),
-      ListItem,
-      BulletList.configure({
-        HTMLAttributes: {
-          class: 'list-disc ml-4',
-        },
-      }),
-      OrderedList.configure({
-        HTMLAttributes: {
-          class: 'list-decimal ml-4',
-        },
-      }),
-      Heading.configure({
-        levels: [1, 2, 3],
-        HTMLAttributes: {
-          class: 'font-bold mb-2',
-        },
-      }),
-      Blockquote.configure({
-        HTMLAttributes: {
-          class: 'border-l-4 border-gray-400 pl-4 italic text-gray-600 bg-gray-50 py-2 rounded-r-md',
-        },
-      }),
-      
-      // injects the custom code block node view
-      CodeBlockLowlight.extend({
-        addNodeView() {
-          return ReactNodeViewRenderer(CodeBlockComponent);
-        },
-      }).configure({
-        lowlight,
-        defaultLanguage: 'javascript',
-      }),
-
-      HorizontalRule.configure({
-        HTMLAttributes: {
-          class: 'border-t-[1px] border-gray-300 my-8',
-        },
-      }),
-      Paragraph,
-      Text,
-      ImageResize,
-      Iframe,
-      TextAlign.configure({
-        types: ['heading', 'paragraph'],
-      }),
-      Link.configure({
-        openOnClick: true,
-        HTMLAttributes: {
-          class: 'editor-link text-main-blue underline hover:text-blue-800 transition-colors',
-          target: '_blank', 
-          rel: 'noopener noreferrer',
-        },
-      }), 
-    ],
+    extensions: lessonExtensions(),
+    editorProps: {
+      attributes: {
+        // the surrounding field shows the focus ring
+        class: 'min-h-[300px] outline-hidden',
+        'aria-label': 'Conteúdo da prática',
+      },
+    },
     content: content || '',
     onUpdate: ({ editor }) => {
       const updatedContent = editor.getHTML();
@@ -132,7 +74,7 @@ const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
         const file = input.files[0];
 
         if (file.size > 2 * 1024 * 1024) {
-          alert('O tamanho máximo da imagem é 2MB.');
+          toast.error('A imagem passa de 2 MB.');
           return;
         }
 
@@ -140,11 +82,11 @@ const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
           const imageUrl = await uploadImage(file);
           editor.chain().focus().insertContent({
             type: 'image',
-            attrs: { src: imageUrl, class: 'resizable-image rounded-lg shadow-xs my-4' },
+            attrs: { src: imageUrl, class: 'resizable-image rounded-lg my-4' },
           }).run();
         } catch (error) {
-          console.error('Erro ao fazer upload da imagem:', error);
-          alert('Erro ao fazer upload da imagem. Por favor, tente novamente.');
+          console.error('failed to upload image:', error);
+          toast.error('Não foi possível enviar a imagem. Tente de novo.');
         }
       }
     };
@@ -153,7 +95,7 @@ const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
 
   // requests the iframe tag and extracts src to embed external content
   const handleInsertIframe = () => {
-    const fullIframeCode = prompt("Insira o código do iframe completo:");
+    const fullIframeCode = prompt("Cole o código do iframe:");
     if (fullIframeCode) {
       const tempDiv = document.createElement('div');
       tempDiv.innerHTML = fullIframeCode;
@@ -172,54 +114,60 @@ const Editor: React.FC<EditorProps> = ({ content, onChange }) => {
           },
         }).run();
       } else {
-        alert("URL do iframe não pôde ser extraída. Por favor, verifique o código do iframe.");
+        toast.error('Não foi possível ler o endereço do iframe. Confira o código colado.');
       }
     }
   };
 
   // applies a hyperlink to the currently selected text
   const handleAddLink = () => {
-    const url = prompt('Insira a URL do link:');
+    const url = prompt('Endereço do link:');
     if (url) {
       editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
     }
   };
 
+  const chain = () => editor.chain().focus();
+
   return (
-    <div className='bg-white p-2 md:p-6 my-3 shadow-xs border border-slate-200 rounded-2xl flex flex-col gap-6'>
-      <div className="flex flex-wrap gap-2 p-2 bg-slate-100 rounded-xl w-full sticky top-4 z-40 border border-slate-200">
-        
-        <ExtensionButton icon={FaBold} isActive={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} />
-        <ExtensionButton icon={FaItalic} isActive={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()} />
-        
-        <div className="w-[1px] bg-slate-300 mx-1 self-stretch" /> 
-        
-        <ExtensionButton icon={TbH1} isActive={editor.isActive('heading', { level: 1 })} onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} size={20} />
-        <ExtensionButton icon={TbH2} isActive={editor.isActive('heading', { level: 2 })} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} size={20} />
-        <ExtensionButton icon={TbH3} isActive={editor.isActive('heading', { level: 3 })} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} size={20} />
+    <div className="flex flex-col gap-4">
+      {/* sticks below the fixed mobile header, and near the top on desktop */}
+      <div
+        role="toolbar"
+        aria-label="Formatação"
+        className="sticky top-20 z-30 flex w-full flex-wrap items-center gap-1 rounded-xl border border-border bg-panel p-1.5 lg:top-4"
+      >
+        <ExtensionButton icon={Bold} label="Negrito" isActive={editor.isActive('bold')} onClick={() => chain().toggleBold().run()} />
+        <ExtensionButton icon={Italic} label="Itálico" isActive={editor.isActive('italic')} onClick={() => chain().toggleItalic().run()} />
 
-        <div className="w-[1px] bg-slate-300 mx-1 self-stretch" /> 
+        <ToolbarDivider />
 
-        <ExtensionButton icon={FaQuoteLeft} isActive={editor.isActive('blockquote')} onClick={() => editor.chain().focus().toggleBlockquote().run()} />
-        <ExtensionButton icon={FaCode} isActive={editor.isActive('codeBlock')} onClick={() => editor.chain().focus().toggleCodeBlock().run()} />
-        <ExtensionButton icon={FaListUl} isActive={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()} />
-        <ExtensionButton icon={FaListOl} isActive={editor.isActive('orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()} />
+        <ExtensionButton icon={Heading1} label="Título 1" isActive={editor.isActive('heading', { level: 1 })} onClick={() => chain().toggleHeading({ level: 1 }).run()} />
+        <ExtensionButton icon={Heading2} label="Título 2" isActive={editor.isActive('heading', { level: 2 })} onClick={() => chain().toggleHeading({ level: 2 }).run()} />
+        <ExtensionButton icon={Heading3} label="Título 3" isActive={editor.isActive('heading', { level: 3 })} onClick={() => chain().toggleHeading({ level: 3 }).run()} />
 
-        <div className="w-[1px] bg-slate-300 mx-1 self-stretch" /> 
+        <ToolbarDivider />
 
-        <ExtensionButton icon={FaImage} isActive={false} onClick={handleImageUpload} />
-        <ExtensionButton icon={AiOutlineCodepen} isActive={false} onClick={handleInsertIframe} />
-        <ExtensionButton icon={FaLink} isActive={editor.isActive('link')} onClick={handleAddLink} />
-        
-        <div className="w-[1px] bg-slate-300 mx-1 self-stretch" /> 
+        <ExtensionButton icon={TextQuote} label="Citação" isActive={editor.isActive('blockquote')} onClick={() => chain().toggleBlockquote().run()} />
+        <ExtensionButton icon={SquareCode} label="Bloco de código" isActive={editor.isActive('codeBlock')} onClick={() => chain().toggleCodeBlock().run()} />
+        <ExtensionButton icon={List} label="Lista" isActive={editor.isActive('bulletList')} onClick={() => chain().toggleBulletList().run()} />
+        <ExtensionButton icon={ListOrdered} label="Lista numerada" isActive={editor.isActive('orderedList')} onClick={() => chain().toggleOrderedList().run()} />
 
-        <ExtensionButton icon={FaAlignLeft} isActive={editor.isActive('align', { align: 'left' })} onClick={() => editor.chain().focus().setTextAlign('left').run()} />
-        <ExtensionButton icon={FaAlignCenter} isActive={editor.isActive('align', { align: 'center' })} onClick={() => editor.chain().focus().setTextAlign('center').run()} />
-        <ExtensionButton icon={FaAlignRight} isActive={editor.isActive('align', { align: 'right' })} onClick={() => editor.chain().focus().setTextAlign('right').run()} />
-        <ExtensionButton icon={FaAlignJustify} isActive={editor.isActive('align', { align: 'justify' })} onClick={() => editor.chain().focus().setTextAlign('justify').run()} />
+        <ToolbarDivider />
+
+        <ExtensionButton icon={ImageIcon} label="Inserir imagem" onClick={handleImageUpload} />
+        <ExtensionButton icon={AppWindow} label="Incorporar iframe" onClick={handleInsertIframe} />
+        <ExtensionButton icon={LinkIcon} label="Link" isActive={editor.isActive('link')} onClick={handleAddLink} />
+
+        <ToolbarDivider />
+
+        <ExtensionButton icon={TextAlignStart} label="Alinhar à esquerda" isActive={editor.isActive({ textAlign: 'left' })} onClick={() => chain().setTextAlign('left').run()} />
+        <ExtensionButton icon={TextAlignCenter} label="Centralizar" isActive={editor.isActive({ textAlign: 'center' })} onClick={() => chain().setTextAlign('center').run()} />
+        <ExtensionButton icon={TextAlignEnd} label="Alinhar à direita" isActive={editor.isActive({ textAlign: 'right' })} onClick={() => chain().setTextAlign('right').run()} />
+        <ExtensionButton icon={TextAlignJustify} label="Justificar" isActive={editor.isActive({ textAlign: 'justify' })} onClick={() => chain().setTextAlign('justify').run()} />
       </div>
 
-      <div className="w-full min-h-[300px] prose prose-slate max-w-none focus:outline-hidden">
+      <div className="surface-field rounded-lg px-4 py-5 md:px-6">
         <EditorContent editor={editor} />
       </div>
     </div>

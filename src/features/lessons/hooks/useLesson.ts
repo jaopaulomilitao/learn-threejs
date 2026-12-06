@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { fetchLessonById, updateLesson } from '@/features/lessons/api/firestore';
 import { Lesson } from '@/features/lessons/api/firestore';
 
@@ -23,12 +24,14 @@ export const useLesson = (lessonId: string) => {
         loadLesson();
     }, [lessonId]);
 
+    // saves the lesson and tells the user how it went
     const save = async (updatedLesson: Lesson) => {
         try {
             await updateLesson(lessonId, updatedLesson);
-            alert('Lição atualizada com sucesso!');
+            toast.success('Prática salva');
         } catch (error) {
-            console.error('Erro ao salvar a lição:', error);
+            console.error('failed to save lesson:', error);
+            toast.error('Não foi possível salvar a prática. Tente de novo.');
         }
     };
 

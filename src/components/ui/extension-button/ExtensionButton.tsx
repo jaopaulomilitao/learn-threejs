@@ -1,32 +1,30 @@
-import React from 'react';
-import { IconType } from 'react-icons';
+// editor toolbar button: ghost icon button that shows the tiptap state with aria-pressed and a raised plate
+import type { LucideIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface ExtensionButtonProps {
-    icon: IconType; // O ícone será um componente React
-    isActive: boolean; // Estado ativo da extensão do Tiptap
-    size?: number; // Tamanho da extensão, opcional (padrão será 20)
-    onClick: () => void; // Função para manipular o clique no botão
+    icon: LucideIcon;
+    // accessible name and tooltip, e.g. "Negrito"
+    label: string;
+    // whether the tiptap mark or node is active at the selection; leave out for one-shot actions
+    isActive?: boolean;
+    onClick: () => void;
 }
 
-const ExtensionButton: React.FC<ExtensionButtonProps> = ({
-    icon: Icon,
-    isActive,
-    size = 15, // Define 20 como valor padrão se a `prop` não for passada
-    onClick,
-}) => {
-    // Estilos de botão com animações de hover e clique
-    const baseClasses = 'flex items-center justify-center w-8 h-8 rounded-lg cursor-pointer';
-    const normalClasses = 'text-gray-600 transition-all duration-300 transform hover:-translate-y-1'; // Translação no hover
-    const selectedClasses = 'bg-main-white text-main-black';
-
-    return (
-        <button
-            className={`${baseClasses} ${isActive ? selectedClasses : normalClasses}`}
-            onClick={onClick}
-        >
-            <Icon size={size} /> {/* Define o ícone com o tamanho repassado pela prop */}
-        </button>
-    );
-};
+const ExtensionButton = ({ icon: Icon, label, isActive, onClick }: ExtensionButtonProps) => (
+    <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={label}
+        aria-pressed={isActive}
+        title={label}
+        onClick={onClick}
+        className={cn(isActive && 'surface-raise text-foreground hover:bg-transparent')}
+    >
+        <Icon />
+    </Button>
+);
 
 export default ExtensionButton;
