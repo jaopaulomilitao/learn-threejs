@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, HTMLAttributes, useMemo } from "react";
+import { useState, HTMLAttributes, useMemo } from "react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -26,7 +26,7 @@ import {
 import { useLessonStore } from "@/features/lessons/store/useLessonStore";
 import { lessonTopics } from "@/features/lessons/utils/topics";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
-import { useTeamStore } from "@/features/teams/store/useTeamStore";
+import { useTeamsQuery } from "@/features/teams/api/queries";
 import { cn } from "@/lib/utils";
 import {
   Accordion,
@@ -251,7 +251,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const pathname = usePathname();
   const { user, userData, logout } = useAuthStore();
-  const { teams, loadData: loadTeams } = useTeamStore();
 
   const canEdit = isEditable || userData?.role === "admin";
 
@@ -320,11 +319,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     ? lessons
     : lessons.filter((l) => l.visible !== false);
 
-  useEffect(() => {
-      if (user && userData?.teamId && !isVisitor) {
-          loadTeams();
-      }
-  }, [user, userData, loadTeams, isVisitor]);
+  // the footer shows the team name, so the teams load only for a signed-in student with a team
+  const { data: teams = [] } = useTeamsQuery(Boolean(userData?.teamId) && !isVisitor);
 
   const userTeamName = useMemo(() => {
       if (!userData?.teamId) return "Sem equipe";

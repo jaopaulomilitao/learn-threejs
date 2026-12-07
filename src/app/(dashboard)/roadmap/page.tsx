@@ -1,19 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useMemo, type KeyboardEvent } from "react";
 import { ReactFlow, Background, Controls, MiniMap } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { CirclePlus, Minus, Save } from "lucide-react";
 import { toast } from "sonner";
 
-import { useRoadmapStore } from "@/features/roadmap/store/useRoadmapStore";
+import { toWorkingCopy, useRoadmapStore } from "@/features/roadmap/store/useRoadmapStore";
 import { QuestNode } from "@/features/roadmap/components/QuestNode";
 import { QuestSheet } from "@/features/roadmap/components/QuestSheet";
-import { saveRoadmap, type CustomNode } from "@/features/roadmap/api/firestore";
+import type { CustomNode } from "@/features/roadmap/api/firestore";
+import { useRoadmapQuery, useSaveRoadmap } from "@/features/roadmap/api/queries";
 import { DividerNode } from "@/features/roadmap/components/DividerNode";
 import { questStatusLabel, roadmapAriaLabels } from "@/features/roadmap/utils/quest-labels";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { Button } from "@/components/ui/button";
+import { LoadError } from "@/components/ui/load-error";
 
 const nodeTypes = {
     quest: QuestNode,
@@ -28,32 +30,42 @@ const withA11y = (node: CustomNode): CustomNode =>
 
 export default function RoadmapPage() {
     const {
-        nodes, edges, isLoading, loadRoadmap,
+        nodes, edges, source, hydrate, reset,
         onNodesChange, onEdgesChange, onConnect, openQuestSheet,
         addNode
     } = useRoadmapStore();
 
     const { userData } = useAuthStore();
     const isAdmin = userData?.role === 'admin';
-    const [isSaving, setIsSaving] = useState(false);
+    const roadmapQuery = useRoadmapQuery({ editing: isAdmin });
+    const saveRoadmap = useSaveRoadmap();
 
-    const flowNodes = useMemo(() => nodes.map(withA11y), [nodes]);
+    // fills the working copy from the cache on open and whenever the stored roadmap changes,
+    // before react flow measures the nodes; unsaved edits are dropped when the page closes, as before
+    useLayoutEffect(() => {
+        if (roadmapQuery.data) hydrate(roadmapQuery.data);
+    }, [roadmapQuery.data, hydrate]);
 
-    useEffect(() => {
-        loadRoadmap();
-    }, [loadRoadmap]);
+    useLayoutEffect(() => reset, [reset]);
 
-    const handleSaveLayout = async () => {
-        setIsSaving(true);
-        try {
-            await saveRoadmap(nodes, edges);
-            toast.success("Roadmap salvo");
-        } catch (error) {
-            console.error('failed to save roadmap:', error);
-            toast.error("Não foi possível salvar o roadmap. Tente de novo.");
-        } finally {
-            setIsSaving(false);
-        }
+    // the store reaches this page one frame after it is filled; until then the map draws
+    // straight from the cache, so a cached roadmap never shows the placeholder
+    const firstFrame = source === null && roadmapQuery.data ? toWorkingCopy(roadmapQuery.data) : null;
+    const shownNodes = firstFrame?.nodes ?? nodes;
+    const shownEdges = firstFrame?.edges ?? edges;
+    const flowNodes = useMemo(() => shownNodes.map(withA11y), [shownNodes]);
+
+    const handleSaveLayout = () => {
+        saveRoadmap.mutate(
+            { nodes, edges },
+            {
+                onSuccess: () => toast.success("Roadmap salvo"),
+                onError: (error) => {
+                    console.error('failed to save roadmap:', error);
+                    toast.error("Não foi possível salvar o roadmap. Tente de novo.");
+                },
+            },
+        );
     };
 
     // react flow only selects a focused node on enter; this also opens its quest, like a click
@@ -67,7 +79,16 @@ export default function RoadmapPage() {
         openQuestSheet(node);
     };
 
-    if (isLoading) {
+    if (roadmapQuery.isError && !roadmapQuery.data) {
+        return (
+            <div className="flex h-[calc(100dvh-4rem)] items-center justify-center px-4 lg:h-dvh">
+                <LoadError message="Não foi possível carregar o roadmap." onRetry={() => roadmapQuery.refetch()} />
+            </div>
+        );
+    }
+
+    // the map mounts only once filled, so react flow frames the quests on its first render
+    if (source === null && !firstFrame) {
         return (
             // empty canvas (same dot grid as the map) while the roadmap loads
             <div
@@ -96,15 +117,15 @@ export default function RoadmapPage() {
                     <Button variant="ghost" onClick={() => addNode('divider')}>
                         <Minus /> Módulo
                     </Button>
-                    <Button onClick={handleSaveLayout} disabled={isSaving}>
-                        <Save /> {isSaving ? "Salvando…" : "Salvar mapa"}
+                    <Button onClick={handleSaveLayout} disabled={saveRoadmap.isPending}>
+                        <Save /> {saveRoadmap.isPending ? "Salvando…" : "Salvar mapa"}
                     </Button>
                 </div>
             )}
 
             <ReactFlow
                 nodes={flowNodes}
-                edges={edges}
+                edges={shownEdges}
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
                 onConnect={onConnect}

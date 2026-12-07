@@ -6,7 +6,8 @@ import {
   Connection,
   addEdge,
 } from "@xyflow/react";
-import { CustomNode, fetchRoadmap, QuestNodeData } from "../api/firestore";
+import { CustomNode, QuestNodeData } from "../api/firestore";
+import type { RoadmapData } from "../api/queries";
 
 // completed paths are solid y (progress); the rest stay dashed and quiet (06-componentes, roadmap)
 const COMPLETED_EDGE_STYLE = { stroke: "var(--axis-y)", strokeWidth: 2 };
@@ -23,14 +24,23 @@ const styleEdges = (nodes: CustomNode[], edges: Edge[]): Edge[] => {
   }));
 };
 
+// turns a stored roadmap into the nodes and styled edges the map draws
+export const toWorkingCopy = (roadmap: RoadmapData) => {
+  const nodes = roadmap.nodes || [];
+  return { nodes, edges: styleEdges(nodes, roadmap.edges || []) };
+};
+
+// the map being viewed or edited: a working copy of the cached roadmap (see api/queries.ts)
 interface RoadmapState {
   nodes: CustomNode[];
   edges: Edge[];
+  // the cached roadmap this copy started from; null until the page fills it
+  source: RoadmapData | null;
   selectedQuest: CustomNode | null;
   isSheetOpen: boolean;
-  isLoading: boolean;
 
-  loadRoadmap: () => Promise<void>;
+  hydrate: (roadmap: RoadmapData) => void;
+  reset: () => void;
   onNodesChange: (changes: NodeChangeset<CustomNode>) => void;
   onEdgesChange: (changes: EdgeChangeset<Edge>) => void;
   onConnect: (connection: Connection) => void;
@@ -46,31 +56,15 @@ interface RoadmapState {
 export const useRoadmapStore = create<RoadmapState>((set, get) => ({
   nodes: [],
   edges: [],
+  source: null,
   selectedQuest: null,
   isSheetOpen: false,
-  isLoading: true,
 
-  // loads data from database
-  loadRoadmap: async () => {
-    // sets loading to true before starting the fetch
-    set({ isLoading: true });
-    
-    try {
-      // fetches the roadmap data from firestore
-      const roadmapData = await fetchRoadmap();
-      
-      const nodes = roadmapData.nodes || [];
-      set({ 
-        nodes, 
-        edges: styleEdges(nodes, roadmapData.edges || []), 
-        isLoading: false 
-      });
-    } catch (error) {
-      // logs the error and resets loading state to prevent infinite loading screens
-      console.error('failed to load roadmap:', error);
-      set({ isLoading: false });
-    }
-  },
+  // replaces the working copy with a roadmap from the cache
+  hydrate: (roadmap) => set({ ...toWorkingCopy(roadmap), source: roadmap }),
+
+  // drops the working copy and closes the sheet when the page closes
+  reset: () => set({ nodes: [], edges: [], source: null, selectedQuest: null, isSheetOpen: false }),
 
   onNodesChange: (changes) => set({ nodes: changes.applyTo(get().nodes) }),
   onEdgesChange: (changes) => set({ edges: changes.applyTo(get().edges) }),
