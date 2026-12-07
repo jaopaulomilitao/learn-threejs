@@ -1,7 +1,7 @@
 <!--
   descrição do pr final: vander-furtuna:main -> jaopaulomilitao/learn-threejs:main
   uso: gh pr create --repo jaopaulomilitao/learn-threejs --base main --head vander-furtuna:main --body-file docs/migracao/pr-final.md
-  antes de abrir: preencher os prints, a lista de fases e apagar este comentário.
+  os prints vêm do main do fork (docs/prints); antes de abrir, apagar este comentário.
 -->
 
 ## Nova identidade visual: "Eixos de luz"
@@ -22,27 +22,37 @@ Resumo das regras: `docs/DESIGN.md`. Detalhes e motivos: `docs/identidade/`.
 
 ### Antes / depois
 
+Capturas do `main` do original e do fork, com a mesma base de teste, em 1280 × 800 (mobile em 390 × 844). O "depois" está no tema escuro, que passa a ser o padrão; o modo "papel" é o tema claro.
+
 | Tela | Antes | Depois |
 |---|---|---|
-| Landing | (print) | (print) |
-| Login | (print) | (print) |
-| Lição | (print) | (print) |
-| Roadmap | (print) | (print) |
-| Equipe | (print) | (print) |
-| Mobile | (print) | (print) |
+| Landing | ![Landing, antes](https://raw.githubusercontent.com/vander-furtuna/learn-threejs/main/docs/prints/antes-landing.webp) | ![Landing, depois](https://raw.githubusercontent.com/vander-furtuna/learn-threejs/main/docs/prints/depois-landing.webp) |
+| Login | ![Login, antes](https://raw.githubusercontent.com/vander-furtuna/learn-threejs/main/docs/prints/antes-login.webp) | ![Login, depois](https://raw.githubusercontent.com/vander-furtuna/learn-threejs/main/docs/prints/depois-login.webp) |
+| Lição | ![Lição, antes](https://raw.githubusercontent.com/vander-furtuna/learn-threejs/main/docs/prints/antes-licao.webp) | ![Lição, depois](https://raw.githubusercontent.com/vander-furtuna/learn-threejs/main/docs/prints/depois-licao.webp) |
+| Roadmap (aluno) | ![Roadmap (aluno), antes](https://raw.githubusercontent.com/vander-furtuna/learn-threejs/main/docs/prints/antes-roadmap.webp) | ![Roadmap (aluno), depois](https://raw.githubusercontent.com/vander-furtuna/learn-threejs/main/docs/prints/depois-roadmap.webp) |
+| Equipes (admin) | ![Equipes (admin), antes](https://raw.githubusercontent.com/vander-furtuna/learn-threejs/main/docs/prints/antes-equipe.webp) | ![Equipes (admin), depois](https://raw.githubusercontent.com/vander-furtuna/learn-threejs/main/docs/prints/depois-equipe.webp) |
+| Mobile (390px) | ![Mobile (390px), antes](https://raw.githubusercontent.com/vander-furtuna/learn-threejs/main/docs/prints/antes-mobile.webp) | ![Mobile (390px), depois](https://raw.githubusercontent.com/vander-furtuna/learn-threejs/main/docs/prints/depois-mobile.webp) |
 
 ### O que mudou, por fase
 
-<!-- link de cada pr interno do fork -->
+Cada fase foi um PR revisado no fork, com a descrição do que mudou e das telas afetadas:
 
-1. Documentação (`docs/`)
-2. Fundação: tokens, fontes (Funnel Display, Geist, Geist Mono), primitivos
-3. Shell: sidebar, header mobile, páginas vazias
-4. Lição e editor: tipografia do conteúdo, bloco de código, toasts
-5. Roadmap: nós em esfera, arestas, barra de admin
-6. Login e equipes: saída do NextUI
-7. Landing: hero sobre a cena, inspetor da luz, progresso real do carregamento
-8. Virada: tema escuro como padrão, modo "papel", limpeza de dependências
+1. Documentação (`docs/`): [#1](https://github.com/vander-furtuna/learn-threejs/pull/1)
+2. Fundação: tokens, fontes (Funnel Display, Geist, Geist Mono), primitivos: [#2](https://github.com/vander-furtuna/learn-threejs/pull/2)
+3. Atualização das dependências, pnpm e CI: [#3](https://github.com/vander-furtuna/learn-threejs/pull/3)
+4. Shell: sidebar, header mobile, páginas vazias: [#4](https://github.com/vander-furtuna/learn-threejs/pull/4)
+5. Lição e editor: tipografia do conteúdo, bloco de código, toasts: [#5](https://github.com/vander-furtuna/learn-threejs/pull/5)
+6. Roadmap: nós em esfera, arestas, barra de admin: [#6](https://github.com/vander-furtuna/learn-threejs/pull/6), com os textos ajustados em [#8](https://github.com/vander-furtuna/learn-threejs/pull/8)
+7. Login e equipes: saída do NextUI: [#7](https://github.com/vander-furtuna/learn-threejs/pull/7)
+8. Landing: hero sobre a cena, inspetor da luz, progresso real do carregamento: [#9](https://github.com/vander-furtuna/learn-threejs/pull/9)
+9. Virada: tema escuro como padrão, modo "papel", limpeza de dependências: [#10](https://github.com/vander-furtuna/learn-threejs/pull/10)
+
+Depois das fases, a partir dos testes:
+
+- Campo de pixels das equipes que transbordava o card: [#11](https://github.com/vander-furtuna/learn-threejs/pull/11)
+- Landing com a cena em foco e a cena clara no modo "papel": [#12](https://github.com/vander-furtuna/learn-threejs/pull/12)
+- Quebra de linha dentro dos blocos de código: [#13](https://github.com/vander-furtuna/learn-threejs/pull/13)
+- Cache dos dados com TanStack Query: lições em [#14](https://github.com/vander-furtuna/learn-threejs/pull/14), equipes e roadmap em [#16](https://github.com/vander-furtuna/learn-threejs/pull/16)
 
 ### Correções que vieram junto
 
