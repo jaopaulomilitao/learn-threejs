@@ -1,181 +1,250 @@
 "use client";
 
 import { useState } from "react";
-import { useTeamStore } from "../store/useTeamStore";
-import { FiPlus, FiTrash2, FiAward, FiUserMinus, FiSearch } from "react-icons/fi";
+import { Plus, Search, Trash2, UserMinus } from "lucide-react";
+import { toast } from "sonner";
+import { useAssignStudent, useAwardPixels, useCreateTeam, useDeleteTeam } from "../api/queries";
+import type { Team } from "../api/firestore";
+import type { UserData } from "@/types/user";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { PixelCounter } from "@/components/ui/pixel-counter";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog";
-import { Input } from "@nextui-org/react";
-import { toast } from "sonner";
-import { useReward } from "react-rewards";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const TeamCard = ({ team, students, unassignedStudents, removeTeam, assignStudent, awardPixels }: any) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const teamMembers = students.filter((s: any) => s.teamId === team.id);
+const SELECT_CLASS =
+    "surface-field h-11 w-full rounded-lg px-3 text-sm text-foreground outline-hidden disabled:cursor-not-allowed disabled:opacity-50";
+
+// the action waiting for confirmation in the card dialog
+type PendingAction = { kind: "award"; amount: number } | { kind: "delete" };
+
+interface TeamCardProps {
+    team: Team;
+    members: UserData[];
+    unassignedStudents: UserData[];
+}
+
+const TeamCard = ({ team, members, unassignedStudents }: TeamCardProps) => {
     const [amountStr, setAmountStr] = useState("");
-    
-    // initializes the confetti animation mapped to this specific team's button
-    const { reward, isAnimating } = useReward(`reward-${team.id}`, 'confetti', {
-        position: 'absolute',
-        angle: 90,
-        spread: 60,
-        elementCount: 80,
-        startVelocity: 25,
-        lifetime: 200,
-        zIndex: 50,
-    });
+    const [pending, setPending] = useState<PendingAction | null>(null);
+    const deleteTeam = useDeleteTeam();
+    const awardPixels = useAwardPixels();
+    const assignStudent = useAssignStudent();
+    const isWorking = deleteTeam.isPending || awardPixels.isPending;
 
-    const handleAwardCustom = () => {
+    const amountId = `team-${team.id}-amount`;
+    const addMemberId = `team-${team.id}-add`;
+
+    // asks for confirmation before changing the pixels of every member
+    const handleAwardSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
         const amount = parseInt(amountStr);
         if (isNaN(amount) || amount === 0) return;
-
-        const isAdding = amount > 0;
-        const msg = isAdding 
-            ? `Adicionar ${amount} pixels para a ${team.name}?`
-            : `Remover ${Math.abs(amount)} pixels da ${team.name}?`;
-        
-        // replaces window.confirm with interactive sonner toast
-        toast(msg, {
-            description: "Essa ação afetará todos os alunos da equipe simultaneamente.",
-            duration: Infinity, // longer duration to allow for reading
-            action: {
-                label: 'Confirmar',
-                onClick: async () => {
-                    await awardPixels(team.id, amount);
-                    if (isAdding) reward(); // triggers confetti only when adding pixels
-                    toast.success(`Pixels ${isAdding ? 'adicionados' : 'removidos'} com sucesso!`);
-                    setAmountStr("");
-                }
-            },
-            cancel: {
-                label: 'Cancelar',
-                onClick: () => toast.dismiss()
-            }
-        });
+        setPending({ kind: "award", amount });
     };
 
-    const handleRemoveTeam = () => {
-        toast(`Excluir a equipe ${team.name}?`, {
-            description: "A equipe será removida, mas os alunos não perderão seus pixels individuais.",
-            action: {
-                label: 'Excluir',
-                onClick: () => {
-                    removeTeam(team.id);
-                    toast.success("Equipe excluída com sucesso!");
-                }
-            },
-            cancel: {
-                label: 'Cancelar',
-                onClick: () => toast.dismiss()
+    const confirmPending = async () => {
+        if (!pending) return;
+        try {
+            if (pending.kind === "award") {
+                await awardPixels.mutateAsync({ teamId: team.id, amount: pending.amount });
+                toast.success(pending.amount > 0 ? "Pixels adicionados" : "Pixels removidos");
+                setAmountStr("");
+            } else {
+                await deleteTeam.mutateAsync(team.id);
+                toast.success("Equipe excluída");
             }
-        });
+            setPending(null);
+        } catch (error) {
+            console.error("failed to update team:", error);
+            toast.error("Não foi possível atualizar a equipe. Tente de novo.");
+        }
     };
+
+    // moves a student in or out of this team; the list changes before firestore answers
+    const moveStudent = (userId: string, teamId: string | null) =>
+        assignStudent.mutate(
+            { userId, teamId },
+            {
+                onSuccess: () => teamId && toast.success("Aluno adicionado à equipe"),
+                onError: (error) => {
+                    console.error("failed to assign student:", error);
+                    toast.error(teamId
+                        ? "Não foi possível adicionar o aluno. Tente de novo."
+                        : "Não foi possível tirar o aluno da equipe. Tente de novo.");
+                },
+            },
+        );
+
+    const dialogCopy = pending?.kind === "award"
+        ? {
+            title: pending.amount > 0
+                ? `Adicionar ${pending.amount} pixels à ${team.name}?`
+                : `Remover ${Math.abs(pending.amount)} pixels da ${team.name}?`,
+            description: "Cada membro da equipe recebe a mesma alteração.",
+            action: pending.amount > 0 ? "Adicionar pixels" : "Remover pixels",
+        }
+        : {
+            title: `Excluir “${team.name}”?`,
+            description: "A equipe sai da lista e os alunos ficam sem equipe. Os pixels de cada aluno não mudam.",
+            action: "Excluir equipe",
+        };
 
     return (
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col gap-4 transition-all hover:border-slate-300">
-            <div className="flex justify-between items-start">
-                <div>
-                    <h2 className="text-xl font-black text-main-black">{team.name}</h2>
-                    <p className="text-sm font-semibold text-slate-500 mt-1">
-                        Histórico: <span className="text-orange-500">{team.totalPixelsEarned} Pixels Coletados</span>
+        <section aria-labelledby={`team-${team.id}-name`} className="surface-card flex flex-col gap-6 rounded-xl p-5 md:p-6">
+            <div className="flex items-start justify-between gap-4">
+                <div className="flex min-w-0 flex-col gap-1">
+                    <h2 id={`team-${team.id}-name`} className="truncate">{team.name}</h2>
+                    <p className="flex items-baseline gap-2 text-[13px] text-muted-foreground">
+                        <PixelCounter value={team.totalPixelsEarned} className="text-sm text-foreground" />
+                        pixels da equipe
                     </p>
                 </div>
-                <button onClick={handleRemoveTeam} className="text-red-400 hover:text-red-600 p-2 hover:bg-red-50 rounded-lg transition-colors">
-                    <FiTrash2 size={20} />
-                </button>
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Excluir a equipe ${team.name}`}
+                    onClick={() => setPending({ kind: "delete" })}
+                    className="hover:text-destructive"
+                >
+                    <Trash2 />
+                </Button>
             </div>
 
-            {/* custom award controls */}
-            <div className="flex items-center gap-2 mt-2 bg-slate-50 p-2 rounded-xl border border-slate-100 w-full relative">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider ml-2 shrink-0 hidden sm:block">
-                    <FiAward className="inline mr-1 text-orange-500" /> Pixels
-                </span>
-                <div className="flex-1 flex gap-2 ml-auto justify-end">
-                    <input 
-                        type="number" 
-                        placeholder="Qtd"
+            <form onSubmit={handleAwardSubmit} className="flex flex-col gap-2">
+                <Label htmlFor={amountId}>Dar pixels à equipe</Label>
+                <div className="flex gap-2">
+                    <Input
+                        id={amountId}
+                        type="number"
+                        inputMode="numeric"
+                        placeholder="Ex.: 50"
                         value={amountStr}
                         onChange={(e) => setAmountStr(e.target.value)}
-                        className="w-20 p-2 rounded-lg border border-slate-200 text-sm font-bold text-center focus:outline-none focus:border-main-black bg-white"
-                        onKeyDown={(e) => e.key === 'Enter' && handleAwardCustom()}
+                        aria-describedby={`${amountId}-hint`}
+                        className="font-mono"
                     />
-                    <button 
-                        onClick={handleAwardCustom} 
-                        disabled={!amountStr || isAnimating}
-                        className="relative px-4 py-2 bg-main-black border border-slate-200 rounded-lg text-sm font-bold text-white hover:bg-main-black/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                    >
-                        {/* anchor for the confetti explosion */}
-                        <span id={`reward-${team.id}`} className="absolute top-1/2 left-1/2" />
+                    <Button type="submit" variant="secondary" className="h-11" disabled={!amountStr}>
                         Aplicar
-                    </button>
+                    </Button>
                 </div>
+                <p id={`${amountId}-hint`} className="text-[13px] text-muted-foreground">
+                    Use um número negativo para remover pixels.
+                </p>
+            </form>
+
+            <div className="flex flex-col gap-2">
+                <h3 className="text-sm">
+                    Membros <span className="font-mono font-normal text-muted-foreground">· {members.length}</span>
+                </h3>
+                {members.length > 0 ? (
+                    <ul className="custom-scrollbar flex max-h-58 flex-col divide-y divide-border">
+                        {members.map((member) => (
+                            <li key={member.uid} className="flex h-14 shrink-0 items-center justify-between gap-3">
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <UserAvatar name={member.name} size="sm" />
+                                    <span className="truncate text-sm font-medium">{member.name}</span>
+                                </div>
+                                <div className="flex shrink-0 items-center gap-1">
+                                    <PixelCounter value={member.pixels} className="text-sm" />
+                                    <Button
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        aria-label={`Remover ${member.name} da equipe`}
+                                        title="Remover da equipe"
+                                        onClick={() => moveStudent(member.uid, null)}
+                                    >
+                                        <UserMinus />
+                                    </Button>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="py-2 text-sm text-muted-foreground">Nenhum aluno nesta equipe.</p>
+                )}
             </div>
 
-            {/* team members list */}
-            <div className="flex flex-col gap-2 mt-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Membros da Equipe ({teamMembers.length})</h4>
-                <div className="max-h-[200px] overflow-y-auto custom-scrollbar pr-1 flex flex-col gap-2">
-                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                    {teamMembers.map((member: any) => (
-                        <div key={member.uid} className="flex justify-between items-center bg-white border border-slate-100 shadow-sm p-3 rounded-xl hover:border-slate-200 transition-colors">
-                            <div className="flex flex-col min-w-0">
-                                <span className="text-sm font-bold text-main-black truncate">{member.name}</span>
-                                <span className="text-xs font-semibold text-orange-500">{member.pixels} pixels</span>
-                            </div>
-                            <button onClick={() => assignStudent(member.uid, null)} className="text-slate-400 hover:text-red-500 p-2 transition-colors shrink-0" title="Remover da equipe">
-                                <FiUserMinus />
-                            </button>
-                        </div>
-                    ))}
-                    {teamMembers.length === 0 && <p className="text-sm text-slate-400 italic py-2">Nenhum membro na equipe.</p>}
-                </div>
-            </div>
-
-            {/* add member section */}
-            <div className="mt-2 pt-4 border-t border-slate-100">
-                <select 
+            <div className="flex flex-col gap-2 border-t border-border pt-5">
+                <Label htmlFor={addMemberId}>Adicionar aluno</Label>
+                <select
+                    id={addMemberId}
+                    defaultValue=""
+                    disabled={unassignedStudents.length === 0}
                     onChange={(e) => {
                         if (e.target.value) {
-                            assignStudent(e.target.value, team.id);
-                            toast.success("Aluno adicionado à equipe!");
-                            e.target.value = ""; 
+                            moveStudent(e.target.value, team.id);
+                            e.target.value = "";
                         }
                     }}
-                    className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 focus:outline-none focus:border-main-black focus:ring-1 focus:ring-main-black transition-all bg-white"
+                    className={SELECT_CLASS}
                 >
-                    <option value="">+ Adicionar aluno sem equipe...</option>
-                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                    {unassignedStudents.map((student: any) => (
+                    <option value="" disabled>
+                        {unassignedStudents.length > 0 ? "Escolha um aluno sem equipe" : "Todos os alunos já têm equipe"}
+                    </option>
+                    {unassignedStudents.map((student) => (
                         <option key={student.uid} value={student.uid}>{student.name}</option>
                     ))}
                 </select>
             </div>
-        </div>
+
+            <Dialog open={pending !== null} onOpenChange={(open) => !open && !isWorking && setPending(null)}>
+                <DialogContent className="surface-card rounded-xl border-0">
+                    <DialogHeader>
+                        <DialogTitle>{dialogCopy.title}</DialogTitle>
+                        <DialogDescription>{dialogCopy.description}</DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button variant="ghost" onClick={() => setPending(null)} disabled={isWorking}>Cancelar</Button>
+                        <Button
+                            variant={pending?.kind === "delete" ? "destructive" : "default"}
+                            onClick={confirmPending}
+                            disabled={isWorking}
+                        >
+                            {pending?.kind === "delete" && <Trash2 />}
+                            {dialogCopy.action}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </section>
     );
 };
 
-export const AdminTeamView = () => {
-    const { teams, students, addTeam, removeTeam, assignStudent, awardPixels } = useTeamStore();
+interface AdminTeamViewProps {
+    teams: Team[];
+    students: UserData[];
+}
+
+export const AdminTeamView = ({ teams, students }: AdminTeamViewProps) => {
+    const createTeam = useCreateTeam();
     const [newTeamName, setNewTeamName] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
     const handleCreateTeam = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!newTeamName.trim()) return;
-        await addTeam(newTeamName);
-        toast.success(`Equipe ${newTeamName} criada com sucesso!`);
-        setNewTeamName("");
-        setIsCreateModalOpen(false); 
+        const name = newTeamName.trim();
+        if (!name) return;
+        try {
+            await createTeam.mutateAsync(name);
+            toast.success(`Equipe ${name} criada`);
+            setNewTeamName("");
+            setIsCreateModalOpen(false);
+        } catch (error) {
+            console.error("failed to create team:", error);
+            toast.error("Não foi possível criar a equipe. Tente de novo.");
+        }
     };
 
     // filters teams based on search input (team name or member name)
@@ -184,52 +253,56 @@ export const AdminTeamView = () => {
         const matchMemberName = students
             .filter(s => s.teamId === team.id)
             .some(s => s.name.toLowerCase().includes(searchTerm.toLowerCase()));
-        
+
         return matchTeamName || matchMemberName;
     });
 
     const unassignedStudents = students.filter(s => !s.teamId);
 
     return (
-        <div className="w-full flex flex-col gap-6">
-            
-            {/* top toolbar: search and create button */}
-            <div className="flex flex-col md:flex-row gap-4 justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                <Input
-                    type="text"
-                    placeholder="Pesquisar equipe ou aluno..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    startContent={<FiSearch className="text-slate-400 m-2" />}
-                    className="w-full md:max-w-md p-2 rounded-md outline-none"
-                    classNames={{ inputWrapper: "bg-slate-50 shadow-none border-none" }}
-                />
-                
+        <div className="flex flex-col gap-6">
+            {/* search and create */}
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                <div className="flex w-full flex-col gap-2 md:max-w-sm">
+                    <Label htmlFor="team-search">Buscar</Label>
+                    <Input
+                        id="team-search"
+                        type="search"
+                        placeholder="Equipe ou aluno"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        startContent={<Search />}
+                    />
+                </div>
+
                 <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
                     <DialogTrigger asChild>
-                        <Button className="w-full md:w-auto bg-main-black text-white hover:bg-main-black/80 font-bold rounded-xl py-6 flex items-center gap-2">
-                            <FiPlus className="text-lg" /> Nova Equipe
+                        <Button size="lg" className="w-full md:w-auto">
+                            <Plus /> Nova equipe
                         </Button>
                     </DialogTrigger>
-                    <DialogContent className="sm:max-w-[425px] bg-white border-slate-200 rounded-2xl">
-                        <DialogHeader>
-                            <DialogTitle className="text-xl font-bold text-main-black">Criar Equipe</DialogTitle>
-                        </DialogHeader>
-                        <form onSubmit={handleCreateTeam} className="flex flex-col gap-4 mt-4">
-                            <input
-                                type="text"
-                                placeholder="Nome da equipe (ex: Equipe Alpha)"
-                                value={newTeamName}
-                                onChange={(e) => setNewTeamName(e.target.value)}
-                                className="w-full p-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-main-black bg-slate-50"
-                                autoFocus
-                            />
-                            <DialogFooter className="mt-4">
+                    <DialogContent className="surface-card rounded-xl border-0 sm:max-w-md">
+                        <form onSubmit={handleCreateTeam} className="flex flex-col gap-6">
+                            <DialogHeader>
+                                <DialogTitle>Nova equipe</DialogTitle>
+                                <DialogDescription>Depois de criar, adicione os alunos pelo card da equipe.</DialogDescription>
+                            </DialogHeader>
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="new-team-name">Nome da equipe</Label>
+                                <Input
+                                    id="new-team-name"
+                                    placeholder="Ex.: Vértices"
+                                    value={newTeamName}
+                                    onChange={(e) => setNewTeamName(e.target.value)}
+                                    autoFocus
+                                />
+                            </div>
+                            <DialogFooter>
                                 <DialogClose asChild>
-                                    <Button type="button" variant="outline" className="rounded-xl font-bold">Cancelar</Button>
+                                    <Button type="button" variant="ghost">Cancelar</Button>
                                 </DialogClose>
-                                <Button type="submit" className="bg-main-green hover:bg-main-green/90 text-white rounded-xl font-bold" disabled={!newTeamName.trim()}>
-                                    Confirmar
+                                <Button type="submit" disabled={!newTeamName.trim() || createTeam.isPending}>
+                                    {createTeam.isPending ? "Criando…" : "Criar equipe"}
                                 </Button>
                             </DialogFooter>
                         </form>
@@ -237,24 +310,20 @@ export const AdminTeamView = () => {
                 </Dialog>
             </div>
 
-            {/* teams grid mapping to isolated TeamCards */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 {filteredTeams.map((team) => (
                     <TeamCard
                         key={team.id}
                         team={team}
-                        students={students}
+                        members={students.filter((s) => s.teamId === team.id)}
                         unassignedStudents={unassignedStudents}
-                        removeTeam={removeTeam}
-                        assignStudent={assignStudent}
-                        awardPixels={awardPixels}
                     />
                 ))}
-                
+
                 {filteredTeams.length === 0 && (
-                    <div className="col-span-1 lg:col-span-2 flex justify-center items-center py-10 text-slate-400 font-medium">
-                        Nenhuma equipe encontrada.
-                    </div>
+                    <p className="py-10 text-center text-sm text-muted-foreground lg:col-span-2">
+                        {teams.length === 0 ? "Nenhuma equipe ainda. Crie a primeira em “Nova equipe”." : "Nenhuma equipe encontrada."}
+                    </p>
                 )}
             </div>
         </div>

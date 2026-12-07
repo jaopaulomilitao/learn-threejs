@@ -1,72 +1,614 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/*
+ * graphics is cool — "eixos de luz"
+ *
+ * theme model
+ *   :root  -> "papel" (light, long reading)
+ *   .dark  -> "viewport" (default after the final migration pr)
+ *
+ * every semantic token keeps the shadcn names, so existing ui/ components
+ * keep working. new tokens: --panel, --axis-*, --light, --surface-*.
+ *
+ * tailwind 4: the theme (colors, fonts, radii, easings, durations) is declared
+ * in @theme below; there is no tailwind.config.ts.
+ */
 
-@import 'highlight.js/styles/atom-one-dark.css';
+/* @xyflow/react 13 ships its css in @layer xyflow. declaring the order here puts it above
+   the preflight reset (panel margins survive) and below utilities (w-3, bg-slate-300 on
+   handles still win), the same result as tailwind 3 */
+@layer theme, base, xyflow, components, utilities;
+
+@import "./code-theme.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* docs/base holds reference copies of src files; keep them out of the generated css */
+@source not "../../docs";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* maps the css tokens below to tailwind utilities (bg-panel, text-axis-z-fg, rounded-xl…) */
+@theme inline {
+  --font-display: var(--font-funnel-display), var(--font-geist-sans), system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  /* rgb axes: x = prática, y = progresso, z = foco. "-fg" variants are safe for text. */
+  --color-axis-x: var(--axis-x);
+  --color-axis-y: var(--axis-y);
+  --color-axis-z: var(--axis-z);
+  --color-axis-x-fg: var(--axis-x-fg);
+  --color-axis-y-fg: var(--axis-y-fg);
+  --color-axis-z-fg: var(--axis-z-fg);
+  --color-light: var(--light);
+
+  /* chips 6 · fields 10 · cards 14 · buttons pill */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: var(--radius);
+  --radius-xl: 14px;
+
+  /* the values live in :root below; these entries create ease-raise, ease-spring… */
+  --ease-out: var(--ease-out);
+  --ease-raise: var(--ease-raise);
+  --ease-in-out: var(--ease-in-out);
+  --ease-exit: var(--ease-exit);
+  --ease-push: var(--ease-push);
+  --ease-spring: var(--ease-spring);
+
+  --transition-duration-fast: 120ms;
+  --transition-duration-base: 200ms;
+  --transition-duration-slow: 320ms;
+
+  --animate-accordion-down: accordion-down 200ms var(--ease-out);
+  --animate-accordion-up: accordion-up 200ms var(--ease-exit);
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+/* same container as the tailwind 3 config: centered, 2rem gutter, capped at 1400px */
+@utility container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 2rem;
+
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
 
 @layer base {
   :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.58 0.22 27);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --radius: 0.625rem;
+    /* surfaces — papel */
+    --background: #f7f7f5;
+    --foreground: #101114;
+    --panel: #ffffff;
+    --card: #ffffff;
+    --card-foreground: #101114;
+    --popover: #ffffff;
+    --popover-foreground: #101114;
+
+    /* actions */
+    --primary: #101114;
+    --primary-foreground: #f7f7f5;
+    --secondary: #efefec;
+    --secondary-foreground: #101114;
+    --muted: #efefec;
+    --muted-foreground: #5f636b;
+    --accent: #e8e8e4;
+    --accent-foreground: #101114;
+    --destructive: #c7321f;
+    --destructive-foreground: #ffffff;
+
+    /* lines */
+    --border: rgb(0 0 0 / 0.08);
+    --input: rgb(0 0 0 / 0.12);
+    --ring: #1f6fe5;
+
+    /* axes — fill (shapes) and fg (text, passes 4.5:1 on background) */
+    --axis-x: #e5402f;
+    --axis-y: #0e9f63;
+    --axis-z: #1f6fe5;
+    --axis-x-fg: #c7321f;
+    --axis-y-fg: #0b7a4c;
+    --axis-z-fg: #1b5fc4;
+    --light: #e0a800;
+
+    /* shape */
+    --radius: 0.625rem; /* 10px — fields */
+
+    /* motion */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-raise: cubic-bezier(0.6, 0.6, 0, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-exit: cubic-bezier(0.4, 0, 0.6, 1);
+    --ease-push: cubic-bezier(0.22, 1.32, 0.36, 1);
+    --ease-spring: linear(0, 0.4 10%, 0.92 28%, 1.04 40%, 1.01 60%, 1);
+    --dur-fast: 120ms;
+    --dur-base: 200ms;
+    --dur-slow: 320ms;
+    --dur-ring: 150ms;
+    --push-press: 110ms;
+    --push-release: 190ms;
+
+    /* elevation — contact shadow shared by every raised surface */
+    --contact: 0 0.5px 0.5px #0000000a, 0 2px 2px -1px #00000008,
+      0 3px 3px -1.5px #00000006, 0 5px 5px -2.5px #00000005,
+      0 8px 8px -3px #00000004, 0 12px 12px -6px #00000003;
+
+    --surface-raise-fill: var(--secondary);
+    --surface-raise-shadow: inset 0 1px 0 #ffffffe6, inset 0 1px 2px -0.5px #ffffffb3,
+      inset 0 -6px 12px -6px #0000000a, inset 0 -1px 0 #0000000d,
+      0 0 0 1px #0000000f, var(--contact);
+    --surface-raise-hover: brightness(0.98);
+
+    --surface-card-fill: var(--card);
+    --surface-card-shadow: inset 0 -1px 0 #0000000d, inset 0 -6px 12px -6px #00000009,
+      0 0 0 1px #00000012, var(--contact);
+    --surface-card-hover: brightness(0.99);
+
+    --surface-ink-fill: var(--primary);
+    --surface-ink-shadow: inset 0 1px 0 #ffffff24, inset 0 1px 2px -0.5px #ffffff1f,
+      inset 0 8px 24px -4px #ffffff1a, inset 0 -4px 12px -4px #ffffff0f,
+      0 0 0 1px color-mix(in oklch, var(--primary), black 40%),
+      0 0.5px 0.5px #00000014, 0 2px 2px -1px #00000014, 0 3px 3px -1.5px #00000014,
+      0 5px 5px -2.5px #00000012, 0 8px 8px -3px #0000000f, 0 12px 12px -6px #0000000d;
+    --surface-ink-hover: brightness(1.25);
+
+    --surface-practice-fill: #c9372a; /* white label passes 4.5:1 */
+    --surface-practice-fg: #ffffff;
+    --surface-practice-shadow: inset 0 1px 2px -0.5px #ffffff1f, inset 0 0.5px 0.5px #ffffff29,
+      inset 0 8px 24px -4px #ffffff29, inset 0 -4px 12px -4px #ffffff0f,
+      0 0 0 1px #7a0f0b, 0 0.5px 0.5px #40000014, 0 2px 2px -1px #40000012,
+      0 3px 3px -1.5px #40000012, 0 5px 5px -2.5px #4000000f, 0 8px 8px -3px #4000000f,
+      0 12px 12px -6px #4000000d;
+    --surface-practice-hover: brightness(1.1);
+
+    --tint-lip: #ffffff99;
+    --tint-shade: color-mix(in srgb, currentColor 12%, transparent);
+    --tint-edge: color-mix(in srgb, currentColor 22%, transparent);
+    --tint-contact: color-mix(in srgb, currentColor 8%, transparent);
+
+    --field-fill: #ffffff;
+
+    --push-face: color-mix(in oklch, var(--surface-practice-fill), black 30%);
+    --push-cast: #00000024;
+    --push-sheen: #ffffff3d;
   }
+
   .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.87 0.00 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.371 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
+    color-scheme: dark;
+
+    /* surfaces — viewport */
+    --background: #08090b;
+    --foreground: #edeef0;
+    --panel: #0c0d10;
+    --card: #121316;
+    --card-foreground: #edeef0;
+    --popover: #17181c;
+    --popover-foreground: #edeef0;
+
+    /* actions */
+    --primary: #e8e9ec;
+    --primary-foreground: #0b0c0e;
+    --secondary: #222429;
+    --secondary-foreground: #edeef0;
+    --muted: #16181c;
+    --muted-foreground: #8e929b;
+    --accent: #1c1e23;
+    --accent-foreground: #edeef0;
+    --destructive: #ff6a5f;
+    --destructive-foreground: #1a0503;
+
+    /* lines */
+    --border: rgb(255 255 255 / 0.08);
+    --input: rgb(255 255 255 / 0.12);
+    --ring: #3d8bff;
+
+    /* axes */
+    --axis-x: #ff5a4e;
+    --axis-y: #22d38c;
+    --axis-z: #3d8bff;
+    --axis-x-fg: #ff6a5f;
+    --axis-y-fg: #2bd893;
+    --axis-z-fg: #5c9dff;
+    --light: #ffcc00;
+
+    /* elevation */
+    --contact: 0 0.5px 0.5px #00000029, 0 2px 2px -1px #0000001f,
+      0 3px 3px -1.5px #0000001a, 0 5px 5px -2.5px #00000014,
+      0 8px 8px -3px #0000000f, 0 12px 12px -6px #0000000d;
+
+    --surface-raise-shadow: inset 0 1px 0 #ffffff1f, inset 0 1px 2px -0.5px #ffffff1a,
+      inset 0 8px 24px -4px #ffffff0f, inset 0 -4px 12px -4px #ffffff14,
+      0 0 0 1px #00000059, var(--contact);
+    --surface-raise-hover: brightness(1.2);
+
+    --surface-card-shadow: inset 0 8px 24px -4px #ffffff0a, inset 0 -4px 12px -4px #ffffff0d,
+      inset 0 0 0 1px #ffffff1a, var(--contact);
+    --surface-card-hover: brightness(1.3);
+
+    --surface-ink-shadow: inset 0 1px 0 #fffffff2, inset 0 1px 2px -0.5px #fffc,
+      inset 0 12px 16px -10px #ffffffb3, inset 0 -12px 16px -10px #0000003d,
+      inset 0 -1px 2px -1px #00000024, 0 0 0 1px #0006, var(--contact);
+    --surface-ink-hover: brightness(1.06);
+
+    --surface-practice-fill: #f24b3f;
+    --surface-practice-fg: #1a0503;
+    --surface-practice-shadow: inset 0 1px 2px -0.5px #ffffff1f, inset 0 0.5px 0.5px #ffffff29,
+      inset 0 8px 24px -4px #ffffff29, inset 0 -4px 12px -4px #ffffff0f,
+      0 0 0 1px #00000059, var(--contact);
+    --surface-practice-hover: brightness(1.08);
+
+    --tint-lip: #ffffff14;
+    --tint-shade: #0003;
+    --tint-edge: color-mix(in srgb, currentColor 24%, transparent);
+    --tint-contact: transparent;
+
+    --field-fill: rgb(255 255 255 / 0.045);
+
+    --push-face: color-mix(in oklch, var(--surface-practice-fill), black 38%);
+    --push-cast: #00000080;
+    --push-sheen: #ffffff47;
   }
 }
 
 @layer base {
-  * {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
     @apply border-border;
   }
+
+  /* tailwind 4 dropped these preflight defaults; kept so existing screens look the same */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #9ca3af;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   body {
-    @apply bg-background text-foreground;
-    /* font-family: 'Inter', sans-serif; */
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  h1,
+  h2 {
+    @apply font-display font-semibold tracking-tight text-foreground;
+  }
+
+  h1 {
+    @apply text-4xl;
+    /* plain css on purpose: @apply leading-* would set --tw-leading, which tailwind 4
+       text-* utilities read, so an h1 with text-2xl would also get 1.05 */
+    line-height: 1.05;
+  }
+
+  h2 {
+    @apply text-2xl;
+  }
+
+  h3 {
+    @apply text-lg font-semibold;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    @apply font-mono;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
-/* Suas customizações mantidas abaixo */
+/* ------------------------------------------------------------------ */
+/* elevation — "luz de cima"                                           */
+/* the plate lives in ::before so press/hover never move the label.    */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+  .surface-raise,
+  .surface-card,
+  .surface-ink,
+  .surface-practice,
+  .surface-tint {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .surface-raise::before,
+  .surface-card::before,
+  .surface-ink::before,
+  .surface-practice::before,
+  .surface-tint::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-color: var(--plate-fill);
+    box-shadow: var(--plate-shadow);
+    transition:
+      scale var(--dur-base) var(--ease-raise),
+      filter var(--dur-base) var(--ease-raise),
+      box-shadow var(--dur-base) var(--ease-raise);
+  }
+
+  .surface-raise {
+    --plate-fill: var(--surface-raise-fill);
+    --plate-shadow: var(--surface-raise-shadow);
+    --plate-hover: var(--surface-raise-hover);
+  }
+
+  .surface-card {
+    --plate-fill: var(--surface-card-fill);
+    --plate-shadow: var(--surface-card-shadow);
+    --plate-hover: var(--surface-card-hover);
+  }
+
+  .surface-ink {
+    color: var(--primary-foreground);
+    --plate-fill: var(--surface-ink-fill);
+    --plate-shadow: var(--surface-ink-shadow);
+    --plate-hover: var(--surface-ink-hover);
+  }
+
+  .surface-practice {
+    color: var(--surface-practice-fg);
+    --plate-fill: var(--surface-practice-fill);
+    --plate-shadow: var(--surface-practice-shadow);
+    --plate-hover: var(--surface-practice-hover);
+  }
+
+  /* tinted plate: set the text color (e.g. text-axis-y-fg) and the plate follows it */
+  .surface-tint {
+    --plate-fill: color-mix(in oklab, currentColor 9%, var(--background));
+    --plate-shadow: inset 0 1px 0 var(--tint-lip), inset 0 -1px 0 var(--tint-shade),
+      0 0 0 1px var(--tint-edge), 0 0.5px 0.5px var(--tint-contact),
+      0 1px 1px -0.5px var(--tint-contact), 0 2px 2px -1px var(--tint-contact);
+    --plate-hover: brightness(1.15);
+  }
+
+  :is(a, button, [role="button"]):is(.surface-raise, .surface-card, .surface-ink, .surface-practice, .surface-tint):hover::before,
+  :is(.surface-raise, .surface-card, .surface-ink, .surface-practice, .surface-tint)[aria-expanded="true"]::before {
+    filter: var(--plate-hover);
+  }
+
+  :is(a, button, [role="button"]):is(.surface-raise, .surface-ink, .surface-practice, .surface-tint):not(.key-push):active::before,
+  :is(.surface-raise, .surface-ink, .surface-practice, .surface-tint)[data-pressed]::before {
+    scale: 0.985;
+  }
+
+  /* full-width buttons squash less horizontally */
+  :is(a, button).w-full:is(.surface-raise, .surface-ink, .surface-practice):not(.key-push):active::before {
+    scale: 0.997 0.985;
+  }
+
+  /* flat input field — fields never float */
+  .surface-field {
+    background-color: var(--field-fill);
+    border: 1px solid var(--input);
+    transition:
+      border-color var(--dur-ring) var(--ease-out),
+      box-shadow var(--dur-ring) var(--ease-out);
+  }
+
+  .surface-field:focus-within {
+    border-color: var(--ring);
+    box-shadow: inset 0 0 0 0.5px var(--ring);
+  }
+
+  /* physical key — only for "run / practice" actions */
+  .key-push {
+    margin-bottom: 5px;
+    box-shadow: 0 5px 0 0 var(--push-face), 0 7px 8px -6px var(--push-cast);
+    transition:
+      translate var(--push-release) var(--ease-push),
+      box-shadow var(--push-release) var(--ease-push);
+  }
+
+  .key-push::before {
+    --plate-shadow: inset 0 1px 0 0 var(--push-sheen), 0 0 0 1px #00000040;
+  }
+
+  .key-push:hover {
+    translate: 0 -1px;
+    box-shadow: 0 6px 0 0 var(--push-face), 0 9px 11px -7px var(--push-cast);
+  }
+
+  .key-push:active {
+    translate: 0 4px;
+    box-shadow: 0 1px 0 0 var(--push-face), 0 2px 3px -2px var(--push-cast);
+    transition-duration: var(--push-press);
+    transition-timing-function: var(--ease-out);
+  }
+
+  /* lit sphere — roadmap nodes. set --sphere to a base color. */
+  .sphere {
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle at 34% 28%,
+      color-mix(in oklab, var(--sphere), white 70%) 0%,
+      color-mix(in oklab, var(--sphere), white 25%) 22%,
+      var(--sphere) 55%,
+      color-mix(in oklab, var(--sphere), black 55%) 100%
+    );
+    box-shadow: inset 0 -6px 10px color-mix(in oklab, var(--sphere), black 70%),
+      0 0 0 1px #00000099, 0 10px 14px -6px #00000099;
+  }
+
+  .socket {
+    border-radius: 9999px;
+    background-color: var(--field-fill);
+    box-shadow: inset 0 0 0 1px var(--input);
+  }
+
+  /* react flow (roadmap): its variables point at the tokens, so the map follows light and dark.
+     this layer sits above @layer xyflow, so these win over the library defaults */
+  .react-flow {
+    --xy-background-color: transparent;
+    --xy-edge-stroke: var(--input);
+    --xy-edge-stroke-selected: var(--axis-z);
+    --xy-connectionline-stroke: var(--axis-z);
+    --xy-handle-background-color: var(--input);
+    --xy-controls-box-shadow: none;
+    --xy-controls-button-background-color: transparent;
+    --xy-controls-button-background-color-hover: var(--accent);
+    --xy-controls-button-color: var(--muted-foreground);
+    --xy-controls-button-color-hover: var(--foreground);
+    --xy-controls-button-border-color: var(--border);
+    --xy-minimap-background-color: transparent;
+    --xy-minimap-mask-background-color: color-mix(in oklab, var(--background) 65%, transparent);
+    --xy-minimap-node-background-color: var(--input);
+    --xy-attribution-background-color: transparent;
+  }
+
+  /* 32px buttons; the corners follow the surface-card plate */
+  .react-flow__controls-button {
+    width: 2rem;
+    height: 2rem;
+    padding: 0.5rem;
+  }
+
+  .react-flow__controls-button:first-child {
+    border-top-left-radius: var(--radius-xl);
+    border-top-right-radius: var(--radius-xl);
+  }
+
+  .react-flow__controls-button:last-child {
+    border-bottom-left-radius: var(--radius-xl);
+    border-bottom-right-radius: var(--radius-xl);
+  }
+
+  /* xyflow removes the outline of custom nodes; keyboard users still need to see the focused quest */
+  .react-flow__node-quest:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 6px;
+    border-radius: var(--radius-xl);
+  }
+
+  .react-flow__attribution a {
+    color: var(--muted-foreground);
+  }
+
+  /* custom scrollbar kept from the current project */
+  .custom-scrollbar {
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* motion                                                              */
+/* ------------------------------------------------------------------ */
+
+@utility animate-focus-in {
+  animation: focus-in var(--dur-slow) var(--ease-out) both;
+}
+
+@utility animate-toast-in {
+  animation: toast-in var(--dur-slow) var(--ease-out) both;
+}
+
+@keyframes focus-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes rgb-split {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.9);
+  }
+}
+
+/* tiptap / prosemirror — kept from the current project */
 p:empty {
   display: block;
   height: 1em;
 }
-
-h1 { @apply text-3xl; }
-h2 { @apply text-2xl; }
-h3 { @apply text-xl; }
 
 .ProseMirror:focus {
   outline: none;
@@ -74,61 +616,27 @@ h3 { @apply text-xl; }
 
 .editor-link {
   cursor: pointer;
-  color: rgb(80, 163, 163);
-  font-weight: bold;
+  color: var(--axis-z-fg);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .editor-link:hover {
-  color: darkblue;
+  color: var(--foreground);
 }
 
-/* Custom Scrollbar for Sidebar */
-.custom-scrollbar {
-  overflow-y: auto;
-  overflow-x: hidden;
-  scroll-behavior: smooth;
-}
-
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.2);
-  border-radius: 10px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.3);
-}
-
-.custom-dash {
-  --b: 4px;   /* Espessura da borda */
-  --s: 20px;  /* Tamanho do traço (dash) */
-  --c: #333;  /* Cor */
-  
-  padding: 10px;
-  background: repeating-linear-gradient(90deg, var(--c) 0 var(--s), #0000 0 calc(var(--s) * 2)) 0/100% var(--b) no-repeat,
-              repeating-linear-gradient(0deg, var(--c) 0 var(--s), #0000 0 calc(var(--s) * 2)) 100%/var(--b) 100% no-repeat,
-              repeating-linear-gradient(90deg, var(--c) 0 var(--s), #0000 0 calc(var(--s) * 2)) 0 100%/100% var(--b) no-repeat,
-              repeating-linear-gradient(0deg, var(--c) 0 var(--s), #0000 0 calc(var(--s) * 2)) 0 0/var(--b) 100% no-repeat;
-}
-
-/* Animação garantida para os Acordeões do Shadcn (Radix UI) */
+/* radix accordion — same keyframes, lighter easing */
 [data-radix-accordion-content] {
   overflow: hidden;
 }
 
 [data-radix-accordion-content][data-state="open"] {
-  animation: slideDown 0.3s cubic-bezier(0.87, 0, 0.13, 1) forwards;
+  animation: slideDown var(--dur-base) var(--ease-out) forwards;
 }
 
 [data-radix-accordion-content][data-state="closed"] {
-  animation: slideUp 0.3s cubic-bezier(0.87, 0, 0.13, 1) forwards;
+  animation: slideUp var(--dur-base) var(--ease-exit) forwards;
 }
 
 @keyframes slideDown {
@@ -150,5 +658,21 @@ h3 { @apply text-xl; }
   to {
     height: 0;
     opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .key-push:hover,
+  .key-push:active {
+    translate: none;
   }
 }

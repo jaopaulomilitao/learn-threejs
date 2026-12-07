@@ -9,10 +9,9 @@ import {
   updateLessonsBatch,
 } from "@/features/lessons/api/firestore";
 import ButtonMenuAside from "../../../../components/ui/button-menu-aside/ButtonMenuAside";
-import { FiBookOpen, FiBook } from "react-icons/fi";
-import { Button } from "@nextui-org/react";
-import Skeleton from "@/components/ui/skeleton/Skeleton";
-import { LuFilePlus } from "react-icons/lu";
+import { Book, BookOpen, FilePlus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // dnd-kit imports
 import {
@@ -224,9 +223,9 @@ const LessonList: React.FC<LessonListProps> = ({
                 onClick={() => !isButtonDisabled && setIsOpen(!isOpen)}
             >
                 {isOpen ? (
-                    <FiBookOpen className="text-xl shrink-0" />
+                    <BookOpen className="size-5 shrink-0" />
                 ) : (
-                    <FiBook className="text-xl shrink-0 transition-all duration-300 hover:text-2xl" />
+                    <Book className="size-5 shrink-0 transition-all duration-300 hover:size-6" />
                 )}
                 <p
                     className={`text-base font-bold transition-opacity duration-500 ${isOpen ? "opacity-100" : "opacity-0 hidden 2xl:block"}`}
@@ -235,7 +234,7 @@ const LessonList: React.FC<LessonListProps> = ({
                 </p>
             </div>
             
-            <hr className={`border-dashed border-main-black/30 shrink-0 transition-opacity duration-500 ${isOpen ? "opacity-100" : "opacity-0 hidden 2xl:block"}`} />
+            <hr className={`border-dashed border-border shrink-0 transition-opacity duration-500 ${isOpen ? "opacity-100" : "opacity-0 hidden 2xl:block"}`} />
 
             {/* scrollable central content area */}
             {/* flex-1 makes it fill available space, min-h-0 is the secret to allow flex-items to shrink and scroll */}
@@ -282,11 +281,10 @@ const LessonList: React.FC<LessonListProps> = ({
                 <div className="flex flex-col gap-2 shrink-0 mt-auto pt-2 bg-white">
                     <Button
                         onClick={handleAddLesson}
-                        color="success"
-                        className="w-full flex items-center justify-center gap-2 bg-main-black text-main-white rounded-lg p-4 hover:bg-[#1D2735] transition-all duration-300 ease-in-out"
+                        className="w-full flex items-center justify-center gap-2 bg-foreground text-background rounded-lg p-4 hover:bg-foreground/90 transition-all duration-300 ease-in-out"
                         size="lg"
                     >
-                        <LuFilePlus className="text-lg shrink-0" />
+                        <FilePlus className="size-[18px] shrink-0" />
                         Adicionar Nova Lição
                     </Button>
                 </div>

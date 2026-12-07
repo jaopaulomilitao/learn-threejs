@@ -1,38 +1,21 @@
-import { useState, useEffect } from 'react';
-import { fetchLessonById, updateLesson } from '@/features/lessons/api/firestore';
+import { toast } from 'sonner';
 import { Lesson } from '@/features/lessons/api/firestore';
+import { useLessonQuery, useUpdateLesson } from '@/features/lessons/api/queries';
 
+// reads one lesson from the shared cache and saves it, telling the user how it went
 export const useLesson = (lessonId: string) => {
-    const [content, setContent] = useState<string | null>(null);
-    const [lessonData, setLessonData] = useState<Lesson | null>(null);
-    const [loading, setLoading] = useState<boolean>(true);
+    const { data, isLoading } = useLessonQuery(lessonId);
+    const updateLesson = useUpdateLesson();
 
-    useEffect(() => {
-        const loadLesson = async () => {
-            setLoading(true);
-            try {
-                const data = await fetchLessonById(lessonId);
-                setLessonData(data as Lesson);
-                setContent(data.content);
-            } catch (error) {
-                console.error('Erro ao carregar a lição:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        loadLesson();
-    }, [lessonId]);
-
-    const save = async (updatedLesson: Lesson) => {
+    const save = async (updatedLesson: Partial<Lesson>) => {
         try {
-            await updateLesson(lessonId, updatedLesson);
-            alert('Lição atualizada com sucesso!');
+            await updateLesson.mutateAsync({ id: lessonId, changes: updatedLesson });
+            toast.success('Prática salva');
         } catch (error) {
-            console.error('Erro ao salvar a lição:', error);
+            console.error('failed to save lesson:', error);
+            toast.error('Não foi possível salvar a prática. Tente de novo.');
         }
     };
 
-    return { content, save, lessonData, loading };
-
-
+    return { content: data?.content ?? null, save, lessonData: data ?? null, loading: isLoading };
 };

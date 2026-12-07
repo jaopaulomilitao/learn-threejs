@@ -1,71 +1,82 @@
-import { NodeViewContent, NodeViewWrapper, NodeViewProps } from '@tiptap/react';
-import { useState } from 'react';
-import { FaCopy, FaCheck } from 'react-icons/fa';
+// what changes
+//   - card surface + translucent header bar, colors from the "eixos" code theme (code-theme.css)
+//   - no inline hex styles; react-icons/fa -> lucide-react
+//   - the copy button announces the result (aria-live) instead of only swapping the icon
+import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
+import { useState } from "react";
+import { Check, Copy } from "lucide-react";
+
+const LANGUAGES = [
+  { value: "null", label: "auto" },
+  { value: "javascript", label: "JavaScript" },
+  { value: "typescript", label: "TypeScript" },
+  { value: "html", label: "HTML" },
+  { value: "css", label: "CSS" },
+  { value: "json", label: "JSON" },
+  { value: "python", label: "Python" },
+  { value: "glsl", label: "GLSL (shaders)" },
+  { value: "bash", label: "Terminal (bash)" },
+];
 
 export const CodeBlockComponent = ({ node, updateAttributes, editor }: NodeViewProps) => {
   const [isCopied, setIsCopied] = useState(false);
+  const language = (node.attrs.language as string | null) || "javascript";
 
-  // copies the code block text content to the user's clipboard
-  const handleCopyCode = () => {
-    navigator.clipboard.writeText(node.textContent);
+  // copies the code block text content to the clipboard
+  const handleCopyCode = async () => {
+    await navigator.clipboard.writeText(node.textContent);
     setIsCopied(true);
-    
-    // resets the copy button state after 2 seconds
+    // resets the copy state after 2 seconds
     setTimeout(() => setIsCopied(false), 2000);
   };
 
   return (
-    <NodeViewWrapper 
-      // is added the 'not-prose' class to protect the syntax highlighting from tailwind typography
-      className="not-prose relative my-6 rounded-xl overflow-hidden shadow-xl border border-main-black/30"
-      style={{ backgroundColor: '#334155', color: '#f8fafc' }} 
-    >
-      
-      <div 
-        className="flex items-center justify-between px-6 py-3 border-b border-black/20 text-xs font-bold select-none uppercase tracking-wider"
-        style={{ backgroundColor: '#1e293b', color: '#cbd5e1' }}
+    <NodeViewWrapper className="not-prose surface-card my-6 rounded-xl [--plate-fill:var(--code-bg)]">
+      <div
+        contentEditable={false}
+        className="flex h-11 select-none items-center justify-between rounded-t-xl border-b border-border bg-[var(--code-bar)] pl-4 pr-2 font-mono text-xs text-muted-foreground"
       >
         {editor.isEditable ? (
+          <label className="flex items-center gap-2">
+            <span className="sr-only">Linguagem do bloco de código</span>
             <select
-              contentEditable={false}
-              className="bg-transparent border-none outline-none cursor-pointer hover:text-white transition-colors p-0 focus:ring-0"
-              defaultValue={node.attrs.language || 'javascript'}
+              className="cursor-pointer bg-transparent outline-hidden transition-colors hover:text-foreground focus-visible:text-foreground"
+              defaultValue={language}
               onChange={(event) => updateAttributes({ language: event.target.value })}
             >
-              <option value="null">auto</option>
-              <option value="javascript">JavaScript</option>
-              <option value="typescript">TypeScript</option>
-              <option value="html">HTML</option>
-              <option value="css">CSS</option>
-              <option value="json">JSON</option>
-              <option value="python">Python</option>
-              <option value="glsl">GLSL (Shaders)</option>
-              <option value="bash">Terminal (Bash)</option>
+              {LANGUAGES.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
+          </label>
         ) : (
-            <span className="font-semibold text-slate-300">
-                {node.attrs.language || 'code'}
-            </span>
+          <span className="flex items-center gap-2">
+            <span aria-hidden="true" className="size-2 rounded-[2px] bg-[var(--code-type)]" />
+            {language}
+          </span>
         )}
 
         <button
+          type="button"
           onClick={handleCopyCode}
-          className="flex items-center gap-1.5 hover:text-white transition-colors focus:outline-none"
-          title="Copiar código"
+          className="surface-raise inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs text-secondary-foreground"
         >
-          {isCopied ? <FaCheck className="text-main-green" /> : <FaCopy />}
-          {isCopied ? 'copiado!' : 'copiar'}
+          {isCopied ? (
+            <Check aria-hidden="true" className="size-3.5 text-axis-y-fg" />
+          ) : (
+            <Copy aria-hidden="true" className="size-3.5" />
+          )}
+          <span aria-live="polite">{isCopied ? "copiado" : "copiar"}</span>
         </button>
       </div>
-      
-      <pre 
-        className="!m-0 overflow-x-auto text-sm leading-loose custom-scrollbar font-mono"
-        style={{ backgroundColor: 'transparent' }} 
-      >
-        {/* is injected the 'hljs' class directly so the highlight.js css rules map correctly */}
-        <NodeViewContent as="code" className={`hljs language-${node.attrs.language}`} />
-      </pre>
 
+      <pre className="m-0! bg-transparent! px-5 py-4 font-mono text-sm leading-[1.8]">
+        {/* the hljs class maps the lowlight tokens to code-theme.css. long lines wrap at the block width:
+            pre-wrap keeps the indentation, and wrap-anywhere also breaks long tokens such as urls */}
+        <NodeViewContent<'code'> as="code" className={`hljs language-${language} whitespace-pre-wrap! wrap-anywhere`} />
+      </pre>
     </NodeViewWrapper>
   );
 };

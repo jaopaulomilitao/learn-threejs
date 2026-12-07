@@ -1,45 +1,59 @@
 "use client";
 
-import { FiBox } from "react-icons/fi";
 import { useEffect } from "react";
+import Link from "next/link";
+import { ArrowRight, Eye, PencilRuler } from "lucide-react";
 import { useLessonStore } from "@/features/lessons/store/useLessonStore";
+import { useLessonsQuery } from "@/features/lessons/api/queries";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
+import { Button } from "@/components/ui/button";
+import { StatusChip } from "@/components/ui/status-chip";
 
 export default function LearnEmptyPage() {
   const setSelectedLessonId = useLessonStore((state) => state.setSelectedLessonId);
+  const { data: lessons = [] } = useLessonsQuery();
   const { user, userData } = useAuthStore();
   const isEditable = userData?.role === 'admin';
+  const isVisitor = !user;
+
+  // the visitor shortcut points to the first visible lesson
+  const firstLesson = lessons.find((lesson) => lesson.visible !== false && lesson.id);
 
   useEffect(() => {
       setSelectedLessonId(null);
   }, [setSelectedLessonId]);
 
   return (
-    <div className="container flex flex-col items-center w-full max-w-6xl gap-9 px-4 py-8 mx-auto lg:px-12 lg:py-10">
-      
-      {isEditable && (
-          <div className="w-full bg-blue-50 border border-blue-200 text-blue-800 px-4 py-3 rounded-xl text-sm font-semibold mb-[-1rem] shadow-sm flex items-center justify-between">
-              <span>🛠️ Modo Edição Ativado: Você pode arrastar, ocultar e criar novas práticas no menu lateral.</span>
-          </div>
-      )}
-
-      {!user && (
-          <div className="w-full bg-orange-50 border border-orange-200 text-orange-800 px-4 py-3 rounded-xl text-sm font-semibold mb-[-1rem] shadow-sm">
-              👋 Modo Visitante: O progresso não será salvo. Faça login para acessar o Roadmap completo.
-          </div>
-      )}
-
-      <div className="flex flex-col items-center justify-center w-full min-h-[60vh] mt-4 border-2 border-dashed border-slate-300 rounded-3xl bg-slate-50/50 p-8 text-center transition-all hover:bg-slate-50">
-        <div className="flex items-center justify-center w-20 h-20 mb-6 bg-white border shadow-sm border-slate-200 rounded-2xl">
-          <FiBox className="text-4xl text-main-black opacity-80" />
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 lg:px-12 lg:py-10">
+      {(isEditable || isVisitor) && (
+        <div className="flex flex-wrap gap-2">
+          {isEditable && (
+            <StatusChip tone="z" icon={<PencilRuler />}>
+              Modo edição: arraste, oculte e crie práticas no menu lateral.
+            </StatusChip>
+          )}
+          {isVisitor && (
+            <StatusChip tone="neutral" icon={<Eye />} action={{ label: "Entrar", href: "/login" }}>
+              Você está como visitante — o progresso não é salvo.
+            </StatusChip>
+          )}
         </div>
-        <h2 className="mb-3 text-2xl font-extrabold tracking-tight text-main-black">
-          Pronto para explorar a Computação Gráfica?
-        </h2>
-        <p className="max-w-md text-base leading-relaxed text-slate-500">
-          Selecione uma <strong className="font-semibold text-main-black">lição</strong> no menu lateral para ler os artigos, aprofundar-se na teoria e colocar a mão na massa.
+      )}
+
+      <section className="flex min-h-[55vh] max-w-xl flex-col justify-center gap-4">
+        <h1 className="text-3xl md:text-4xl">Escolha uma lição para começar</h1>
+        <p className="text-base leading-relaxed text-muted-foreground">
+          Cada lição junta teoria, exemplos de código e uma prática. Elas ficam no menu lateral, na ordem da disciplina.
         </p>
-      </div>
+        {isVisitor && firstLesson && (
+          <Button variant="practice" size="lg" asChild className="mt-2 self-start">
+            <Link href={`/learn/${firstLesson.id}`}>
+              Abrir a primeira lição
+              <ArrowRight />
+            </Link>
+          </Button>
+        )}
+      </section>
     </div>
   );
 }

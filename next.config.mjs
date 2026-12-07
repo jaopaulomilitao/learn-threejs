@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // the project keeps its agent instructions in CLAUDE.md; next dev would otherwise write AGENTS.md
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   images: {
     remotePatterns: [
       {
@@ -8,10 +13,6 @@ const nextConfig = {
         pathname: "/v0/b/**",
       },
     ],
-  },
-  eslint: {
-    // ignora erros de eslint durante o build na vercel
-    ignoreDuringBuilds: true,
   },
   typescript: {
     // ignora erros de tipagem durante o build na vercel
