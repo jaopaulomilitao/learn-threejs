@@ -6,7 +6,7 @@
 
 ## Nova identidade visual: "Eixos de luz"
 
-Oi, João! Este PR traz uma nova identidade visual para o Graphics IsCool, feita num fork em fases pequenas. A lógica da plataforma (Firebase, stores, rotas, cena 3D) não muda: o trabalho é de interface, acessibilidade e consistência.
+Oi, João! Este PR traz uma nova identidade visual para o Graphics IsCool, feita num fork em fases pequenas. O trabalho é de interface, acessibilidade e consistência. A lógica da plataforma (Firebase, rotas, cena 3D) não muda, com uma exceção: os dados de lições, equipes e roadmap passaram para um cache compartilhado (veja "Cache dos dados" abaixo).
 
 ### A ideia
 
@@ -53,12 +53,31 @@ Resumo das regras: `docs/DESIGN.md`. Detalhes e motivos: `docs/identidade/`.
 - `alert()` e `window.confirm()` viraram toasts e diálogos.
 - `prefers-reduced-motion` passa a ser respeitado, inclusive na câmera da cena 3D.
 
+### Cache dos dados
+
+Dois problemas tinham a mesma causa, os dados do Firestore guardados em várias cópias soltas:
+
+- salvar uma prática só atualizava a sidebar depois de recarregar a página;
+- criar ou excluir uma equipe, ou dar pixels, trocava a tela inteira pelo skeleton e apagava a busca.
+
+Agora lições, equipes e roadmap vêm de um cache único do TanStack Query (os arquivos `api/queries.ts` de cada feature):
+
+- Salvar, ocultar, reordenar e excluir uma prática atualizam a lista na hora. O mesmo vale para criar e excluir equipes, dar pixels e mover alunos.
+- Se a gravação falhar, a tela volta ao estado anterior e aparece um aviso.
+- O skeleton aparece só no primeiro carregamento. Voltar para uma tela já visitada a mostra na hora, e a atualização roda em segundo plano.
+- O `useLessonStore` ficou só com estado de interface. O `useTeamStore` saiu. O `useRoadmapStore` continua como a cópia do mapa em edição, preenchida pelo cache.
+- Equipes e roadmap ganharam uma mensagem de erro com o botão "Tentar de novo".
+
 ### Dependências
 
 - Atualizadas para as versões atuais: Next 16, React 19, Tailwind 4 (tema no `@theme` do `globals.css`, sem `tailwind.config.ts`), TipTap 3, `@react-three/fiber` 9, `@xyflow/react` 13, Firebase 12, ESLint 10 (flat config), TypeScript 7.
 - Gerenciador de pacotes: pnpm (`pnpm-lock.yaml`; o `package-lock.json` estava desatualizado e foi removido).
-- Removidas: `@nextui-org/react`, `@nextui-org/skeleton`, `react-icons` (ícones unificados em `lucide-react`)
-- Adicionadas: <!-- ex.: @tailwindcss/typography -->
+- Removidas: `@nextui-org/react`, `@nextui-org/skeleton`, `react-icons` (ícones unificados em `lucide-react`), `react-rewards`, `tailwindcss-animate` e `@types/uuid`.
+- Adicionadas: `@tanstack/react-query` (cache dos dados).
+- Adicionadas só para desenvolvimento:
+  - `@tailwindcss/postcss` (Tailwind 4);
+  - `@typescript/native` (TypeScript 7);
+  - `@tanstack/react-query-devtools`: painel que aparece só no `pnpm dev` e não vai para a produção.
 
 ### Decisões que deixei fáceis de mudar
 
@@ -70,6 +89,9 @@ Resumo das regras: `docs/DESIGN.md`. Detalhes e motivos: `docs/identidade/`.
 
 1. `pnpm install --frozen-lockfile && pnpm dev`
 2. Navegar como visitante, aluno e admin: landing → login → lição → roadmap → equipe.
-3. Ligar "reduzir movimento" no sistema e repetir.
+3. Como admin:
+   - mudar o título de uma prática e salvar: a sidebar mostra o título novo sem recarregar a página;
+   - criar e excluir uma equipe com algo digitado em "Buscar": a lista muda sem skeleton, e a busca continua lá.
+4. Ligar "reduzir movimento" no sistema e repetir.
 
 Qualquer ajuste, é só comentar aqui que eu faço no fork e o PR se atualiza.
