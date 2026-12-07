@@ -1,14 +1,19 @@
 "use client";
 
 import { Users } from "lucide-react";
-import { useTeamStore } from "../store/useTeamStore";
+import type { Team } from "../api/firestore";
+import type { UserData } from "@/types/user";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { PixelCounter } from "@/components/ui/pixel-counter";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
 
-export const StudentTeamView = () => {
-    const { teams, students } = useTeamStore();
+interface StudentTeamViewProps {
+    teams: Team[];
+    students: UserData[];
+}
+
+export const StudentTeamView = ({ teams, students }: StudentTeamViewProps) => {
     const { userData } = useAuthStore();
 
     // early return if user data is missing

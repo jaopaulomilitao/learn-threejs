@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Plus, Search, Trash2, UserMinus } from "lucide-react";
 import { toast } from "sonner";
-import { useTeamStore } from "../store/useTeamStore";
+import { useAssignStudent, useAwardPixels, useCreateTeam, useDeleteTeam } from "../api/queries";
 import type { Team } from "../api/firestore";
 import type { UserData } from "@/types/user";
 import { Button } from "@/components/ui/button";
@@ -32,15 +32,15 @@ interface TeamCardProps {
     team: Team;
     members: UserData[];
     unassignedStudents: UserData[];
-    removeTeam: (teamId: string) => Promise<void>;
-    assignStudent: (userId: string, teamId: string | null) => Promise<void>;
-    awardPixels: (teamId: string, amount: number) => Promise<void>;
 }
 
-const TeamCard = ({ team, members, unassignedStudents, removeTeam, assignStudent, awardPixels }: TeamCardProps) => {
+const TeamCard = ({ team, members, unassignedStudents }: TeamCardProps) => {
     const [amountStr, setAmountStr] = useState("");
     const [pending, setPending] = useState<PendingAction | null>(null);
-    const [isWorking, setIsWorking] = useState(false);
+    const deleteTeam = useDeleteTeam();
+    const awardPixels = useAwardPixels();
+    const assignStudent = useAssignStudent();
+    const isWorking = deleteTeam.isPending || awardPixels.isPending;
 
     const amountId = `team-${team.id}-amount`;
     const addMemberId = `team-${team.id}-add`;
@@ -55,24 +55,36 @@ const TeamCard = ({ team, members, unassignedStudents, removeTeam, assignStudent
 
     const confirmPending = async () => {
         if (!pending) return;
-        setIsWorking(true);
         try {
             if (pending.kind === "award") {
-                await awardPixels(team.id, pending.amount);
+                await awardPixels.mutateAsync({ teamId: team.id, amount: pending.amount });
                 toast.success(pending.amount > 0 ? "Pixels adicionados" : "Pixels removidos");
                 setAmountStr("");
             } else {
-                await removeTeam(team.id);
+                await deleteTeam.mutateAsync(team.id);
                 toast.success("Equipe excluída");
             }
             setPending(null);
         } catch (error) {
             console.error("failed to update team:", error);
             toast.error("Não foi possível atualizar a equipe. Tente de novo.");
-        } finally {
-            setIsWorking(false);
         }
     };
+
+    // moves a student in or out of this team; the list changes before firestore answers
+    const moveStudent = (userId: string, teamId: string | null) =>
+        assignStudent.mutate(
+            { userId, teamId },
+            {
+                onSuccess: () => teamId && toast.success("Aluno adicionado à equipe"),
+                onError: (error) => {
+                    console.error("failed to assign student:", error);
+                    toast.error(teamId
+                        ? "Não foi possível adicionar o aluno. Tente de novo."
+                        : "Não foi possível tirar o aluno da equipe. Tente de novo.");
+                },
+            },
+        );
 
     const dialogCopy = pending?.kind === "award"
         ? {
@@ -150,7 +162,7 @@ const TeamCard = ({ team, members, unassignedStudents, removeTeam, assignStudent
                                         size="icon-sm"
                                         aria-label={`Remover ${member.name} da equipe`}
                                         title="Remover da equipe"
-                                        onClick={() => assignStudent(member.uid, null)}
+                                        onClick={() => moveStudent(member.uid, null)}
                                     >
                                         <UserMinus />
                                     </Button>
@@ -171,8 +183,7 @@ const TeamCard = ({ team, members, unassignedStudents, removeTeam, assignStudent
                     disabled={unassignedStudents.length === 0}
                     onChange={(e) => {
                         if (e.target.value) {
-                            assignStudent(e.target.value, team.id);
-                            toast.success("Aluno adicionado à equipe");
+                            moveStudent(e.target.value, team.id);
                             e.target.value = "";
                         }
                     }}
@@ -210,8 +221,13 @@ const TeamCard = ({ team, members, unassignedStudents, removeTeam, assignStudent
     );
 };
 
-export const AdminTeamView = () => {
-    const { teams, students, addTeam, removeTeam, assignStudent, awardPixels } = useTeamStore();
+interface AdminTeamViewProps {
+    teams: Team[];
+    students: UserData[];
+}
+
+export const AdminTeamView = ({ teams, students }: AdminTeamViewProps) => {
+    const createTeam = useCreateTeam();
     const [newTeamName, setNewTeamName] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -221,7 +237,7 @@ export const AdminTeamView = () => {
         const name = newTeamName.trim();
         if (!name) return;
         try {
-            await addTeam(name);
+            await createTeam.mutateAsync(name);
             toast.success(`Equipe ${name} criada`);
             setNewTeamName("");
             setIsCreateModalOpen(false);
@@ -285,8 +301,8 @@ export const AdminTeamView = () => {
                                 <DialogClose asChild>
                                     <Button type="button" variant="ghost">Cancelar</Button>
                                 </DialogClose>
-                                <Button type="submit" disabled={!newTeamName.trim()}>
-                                    Criar equipe
+                                <Button type="submit" disabled={!newTeamName.trim() || createTeam.isPending}>
+                                    {createTeam.isPending ? "Criando…" : "Criar equipe"}
                                 </Button>
                             </DialogFooter>
                         </form>
@@ -301,9 +317,6 @@ export const AdminTeamView = () => {
                         team={team}
                         members={students.filter((s) => s.teamId === team.id)}
                         unassignedStudents={unassignedStudents}
-                        removeTeam={removeTeam}
-                        assignStudent={assignStudent}
-                        awardPixels={awardPixels}
                     />
                 ))}
 
